@@ -16,7 +16,7 @@ import { entryToInput, loadTraining, saveTraining, type LoadedTraining } from '.
 import { formatDate, formatDay } from '../lib/format.ts';
 import { readStored, writeStored } from '../lib/storage.ts';
 
-const DRAFT = 'planner.v1';
+const DRAFT = 'planner.v2';
 interface Draft {
   params: PlannerParams;
   plan: Plan | null;

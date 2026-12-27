@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "skipLibCheck": true, "noUnusedLocals": true, "noUnusedParameters": true, "noFallthroughCasesInSwitch": true, "noUncheckedIndexedAccess": true, "isolatedModules": true, "verbatimModuleSyntax": true, "allowImportingTsExtensions": true, "lib": ["ES2023", "DOM"], "types": ["node"], "tsBuildInfoFile": "node_modules/.tmp/node.tsbuildinfo" },
-  "include": ["vite.config.ts", "vitest.config.ts", "tests/unit", "shared", "src/i18n/de.ts", "src/i18n/en.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "tests/unit", "shared", "src/i18n/de.ts", "src/i18n/en.ts", "src/lib/planText.ts"]
 }

@@ -12,7 +12,7 @@ const totals = (plan: Plan) =>
 
 it('reuses equipment between consecutive blocks', () => {
   const blocks = [newBlock('main', 10, item(['hoop', 2], ['cones', 8])), newBlock('main', 10, item(['hoop', 3]))];
-  expect(totals({ participants: 10, params: null, blocks })).toEqual({ hoop: 3, cones: 8 });
+  expect(totals({ participants: 10, params: null, blocks })).toEqual({ hoopset: 1, cones: 8 });
 });
 
 it('multiplies entries per person, or keeps them open without a head count', () => {
@@ -30,5 +30,15 @@ it('adds up what parallel tracks use at the same moment', () => {
     ],
   };
   // First 10 minutes: 3 + 1 hoops. Later never more than 3.
-  expect(totals({ participants: 14, params: null, blocks: [split] })).toEqual({ hoop: 4, sticks: 14, cones: 4 });
+  expect(totals({ participants: 14, params: null, blocks: [split] })).toEqual({ hoopset: 1, hoop: 1, sticks: 14, cones: 4 });
+});
+
+it('counts three hoops as one hoopset, across blocks and tracks', () => {
+  const hoops = (...lists: [string, number][][]) =>
+    totals({ participants: 10, params: null, blocks: lists.map((l) => newBlock('main', 10, item(...l))) });
+  expect(hoops([['hoop', 2]])).toEqual({ hoop: 2 });
+  expect(hoops([['hoop', 7]])).toEqual({ hoopset: 2, hoop: 1 });
+  expect(hoops([['hoopset', 1], ['hoop', 1]])).toEqual({ hoopset: 1, hoop: 1 });
+  // The hoops of a set can be used one by one in another block.
+  expect(hoops([['hoopset', 1]], [['hoop', 2]])).toEqual({ hoopset: 1 });
 });

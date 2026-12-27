@@ -1,6 +1,33 @@
-import { MATERIALS } from './constants.ts';
 import { placeSlots } from './plan.ts';
 import type { Plan } from './schemas.ts';
+
+/** Materials with a fixed key. Equipment keeps its English name, as the team uses it. */
+const LABELS: Record<string, { de: string; en: string }> = {
+  sticks: { de: 'Sticks', en: 'Sticks' },
+  hoop: { de: 'Hoop', en: 'Hoop' },
+  hoopset: { de: 'Hoopset', en: 'Hoopset' },
+  volleyball: { de: 'Volleyball', en: 'Volleyball' },
+  dodgeball: { de: 'Dodgeball', en: 'Dodgeball' },
+  flagset: { de: 'Flagset', en: 'Flagset' },
+  cones: { de: 'Hütchen', en: 'Cones' },
+  agility_ladder: { de: 'Agility Ladder', en: 'Agility Ladder' },
+  tackle_pad: { de: 'Tackle Pad', en: 'Tackle Pad' },
+};
+const HOOPS_PER_SET = 3;
+
+export const materialLabel = (name: string, lang: 'de' | 'en'): string =>
+  Object.hasOwn(LABELS, name) ? LABELS[name]![lang] : name;
+
+/** Free text that means a known material ("Hoop", "Hütchen") becomes its key. */
+export function normalizeMaterial(name: string): string {
+  const text = name.trim();
+  const lower = text.toLowerCase();
+  const known = Object.entries(LABELS).find(
+    ([key, label]) =>
+      key === lower || label.de.toLowerCase() === lower || label.en.toLowerCase() === lower,
+  );
+  return known?.[0] ?? text;
+}
 
 export interface MaterialTotal {
   name: string;
@@ -9,15 +36,10 @@ export interface MaterialTotal {
   perPerson: boolean;
 }
 
-/** Free text that matches a preset ("Hoop") counts as that preset. */
-function normalize(name: string): string {
-  const lower = name.trim().toLowerCase();
-  return MATERIALS.find((preset) => preset === lower) ?? name.trim();
-}
-
 /**
  * Materials for the whole training: the highest quantity in use at any one time.
  * Consecutive blocks reuse equipment, parallel tracks need it at the same time.
+ * Hoopsets are counted as three hoops each, and every three hoops are shown as one hoopset.
  */
 export function planMaterials(plan: Plan): MaterialTotal[] {
   const slots = placeSlots(plan);
@@ -27,21 +49,27 @@ export function planMaterials(plan: Plan): MaterialTotal[] {
     const demand = new Map<string, MaterialTotal>();
     for (const { slot, start, players } of slots) {
       if (start > moment || start + slot.minutes <= moment) continue;
-      const own = new Map<string, MaterialTotal>();
       for (const material of slot.item?.materials ?? []) {
         const perPerson = material.perPerson && players === null;
-        const qty = material.perPerson && players !== null ? material.qty * players : material.qty;
-        const name = normalize(material.name);
+        let name = normalizeMaterial(material.name);
+        let qty = material.perPerson && players !== null ? material.qty * players : material.qty;
+        if (name === 'hoopset') {
+          name = 'hoop';
+          qty *= HOOPS_PER_SET;
+        }
         const key = `${name.toLowerCase()}|${perPerson}`;
-        const sum = (own.get(key)?.qty ?? 0) + qty;
-        own.set(key, { name, qty: sum, perPerson });
+        demand.set(key, { name, perPerson, qty: (demand.get(key)?.qty ?? 0) + qty });
       }
-      for (const [key, entry] of own)
-        demand.set(key, { ...entry, qty: (demand.get(key)?.qty ?? 0) + entry.qty });
     }
     for (const [key, entry] of demand)
-      if (entry.qty > (totals.get(key)?.qty ?? 0))
-        totals.set(key, entry);
+      if (entry.qty > (totals.get(key)?.qty ?? 0)) totals.set(key, entry);
   }
-  return [...totals.values()];
+  return [...totals.values()].flatMap((total) => {
+    if (total.name !== 'hoop') return [total];
+    const hoops = total.qty % HOOPS_PER_SET;
+    return [
+      { ...total, name: 'hoopset', qty: (total.qty - hoops) / HOOPS_PER_SET },
+      { ...total, qty: hoops },
+    ].filter((entry) => entry.qty > 0);
+  });
 }

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { MATERIALS, TAGS } from '../../shared/constants.ts';
+import { TAGS } from '../../shared/constants.ts';
+import { materialLabel } from '../../shared/materials.ts';
 import type { Exercise, ExerciseInput, MaterialEntry } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { api, errorText } from '../lib/api.ts';
 import { useData } from '../lib/data.tsx';
-import { materialLabel } from '../lib/materials.ts';
 import { Dialog } from './Dialog.tsx';
 import { Chips, Field, NumberInput } from './Fields.tsx';
 import { Icon, IconButton } from './Icon.tsx';
+import { NewMaterial } from './MaterialPool.tsx';
 import { Complexity, Flames } from './Scale.tsx';
 
 const EMPTY: ExerciseInput = {
@@ -154,13 +155,16 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
   );
 }
 
-const isPreset = (name: string) => (MATERIALS as readonly string[]).includes(name);
+const NEW = '\0new';
 
 function MaterialsEditor({ materials, onChange }: { materials: MaterialEntry[]; onChange: (materials: MaterialEntry[]) => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { materials: pool } = useData();
+  /** Row that is waiting for a material to be created. */
+  const [creating, setCreating] = useState<number | null>(null);
   const patch = (index: number, change: Partial<MaterialEntry>) =>
     onChange(materials.map((m, i) => (i === index ? { ...m, ...change } : m)));
-  const unused = MATERIALS.find((name) => !materials.some((m) => m.name === name)) ?? '';
+  const unused = pool.find((name) => !materials.some((m) => m.name === name)) ?? pool[0];
 
   return (
     <fieldset className="field">
@@ -170,37 +174,53 @@ function MaterialsEditor({ materials, onChange }: { materials: MaterialEntry[]; 
           <NumberInput label={t.exercise.quantity} value={material.qty} min={1} max={99} onChange={(qty) => patch(index, { qty })} />
           <select
             aria-label={t.exercise.materials}
-            value={isPreset(material.name) ? material.name : 'other'}
-            onChange={(e) => patch(index, { name: e.target.value === 'other' ? '' : e.target.value })}
+            value={creating === index ? NEW : material.name}
+            onChange={(e) => {
+              if (e.target.value === NEW) return setCreating(index);
+              setCreating(null);
+              patch(index, { name: e.target.value });
+            }}
           >
-            {MATERIALS.map((name) => (
+            {/* A material that was removed from the pool stays selectable where it is used. */}
+            {[...new Set([...pool, ...(material.name ? [material.name] : [])])].map((name) => (
               <option key={name} value={name}>
-                {materialLabel(name)}
+                {materialLabel(name, lang)}
               </option>
             ))}
-            <option value="other">{t.exercise.otherMaterial}</option>
+            {!material.name && <option value="" />}
+            <option value={NEW}>{t.materials.create}</option>
           </select>
           <label className="check">
             <input type="checkbox" checked={material.perPerson} onChange={(e) => patch(index, { perPerson: e.target.checked })} />
             {t.exercise.perPerson}
           </label>
-          <IconButton icon="trash" label={t.plan.remove} onClick={() => onChange(materials.filter((_, i) => i !== index))} />
-          {!isPreset(material.name) && (
-            <input
-              className="material-name"
-              aria-label={t.exercise.materialName}
-              placeholder={t.exercise.materialName}
-              value={material.name}
-              maxLength={60}
-              onChange={(e) => patch(index, { name: e.target.value })}
-            />
+          <IconButton
+            icon="trash"
+            label={t.plan.remove}
+            onClick={() => {
+              setCreating(null);
+              onChange(materials.filter((_, i) => i !== index));
+            }}
+          />
+          {creating === index && (
+            <div className="material-name">
+              <NewMaterial
+                onAdded={(name) => {
+                  patch(index, { name });
+                  setCreating(null);
+                }}
+              />
+            </div>
           )}
         </div>
       ))}
       <button
         type="button"
         className="button button-quiet"
-        onClick={() => onChange([...materials, { name: unused, qty: 1, perPerson: unused === 'sticks' }])}
+        onClick={() => {
+          if (!unused) setCreating(materials.length);
+          onChange([...materials, { name: unused ?? '', qty: 1, perPerson: unused === 'sticks' }]);
+        }}
       >
         <Icon name="plus" /> {t.exercise.addMaterial}
       </button>

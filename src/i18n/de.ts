@@ -92,8 +92,6 @@ export const de = {
     noDescription: 'Noch keine Beschreibung.',
     materials: 'Material',
     addMaterial: 'Material hinzufügen',
-    otherMaterial: 'Anderes Material …',
-    materialName: 'Bezeichnung',
     quantity: 'Anzahl',
     perPerson: 'pro Person',
     noMaterials: 'Kein Material nötig',
@@ -109,6 +107,15 @@ export const de = {
     rangeError: 'Der erste Wert darf nicht größer sein als der zweite.',
     nameError: 'Bitte gib einen Namen ein.',
     confirmDelete: (name: string) => `„${name}“ löschen? Bereits geplante Trainings behalten die Übung.`,
+  },
+
+  materials: {
+    manage: 'Material verwalten',
+    hint: 'Diese Liste gilt für alle Trainer und erscheint beim Bearbeiten einer Übung.',
+    new: 'Neues Material',
+    create: 'Neues Material anlegen …',
+    confirmRemove: (name: string, uses: number) =>
+      `„${name}“ aus der Liste entfernen?${uses > 0 ? ` ${uses === 1 ? '1 Übung nutzt es und behält' : `${uses} Übungen nutzen es und behalten`} es.` : ''}`,
   },
 
   planner: {
@@ -159,6 +166,9 @@ export const de = {
   plan: {
     empty: 'Noch kein Plan.',
     writeByHand: 'Selbst schreiben',
+    paste: 'Plan als Text einfügen',
+    pasteHint: 'Ein Block pro Zeile, am besten mit Uhrzeit. Übungen mit gleichem Namen werden mit ihrer Karte verknüpft.',
+    pasteApply: 'Text übernehmen',
     usePlanner: 'Vorschlag vom Planer',
     openInPlanner: 'Im Planer öffnen',
     addBlock: 'Block hinzufügen',

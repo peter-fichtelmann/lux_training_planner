@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { BlockKind, SplitGroup, Tag } from '../../shared/constants.ts';
-import { planMaterials } from '../../shared/materials.ts';
+import { materialLabel, planMaterials } from '../../shared/materials.ts';
 import {
   averageIntensity,
   blockMinutes,
@@ -16,7 +16,6 @@ import { toMinutes, toTime } from '../../shared/time.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useData } from '../lib/data.tsx';
 import { formatNumber, range } from '../lib/format.ts';
-import { materialLabel } from '../lib/materials.ts';
 import { planToText } from '../lib/planText.ts';
 import { ExercisePicker } from './ExercisePicker.tsx';
 import { Stepper, StepperRow, TagList } from './Fields.tsx';
@@ -264,7 +263,7 @@ export function PlanEditor({
             <ul>
               {materials.map((m) => (
                 <li key={`${m.name}${m.perPerson}`}>
-                  <strong>{m.qty}</strong> {materialLabel(m.name)}
+                  <strong>{m.qty}</strong> {materialLabel(m.name, lang)}
                   {m.perPerson && ` ${t.exercise.perPerson}`}
                 </li>
               ))}
@@ -364,7 +363,7 @@ interface SlotRowProps {
 }
 
 function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: SlotRowProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { item } = slot;
   const hints = warnings.flatMap((warning) => {
     switch (warning.type) {
@@ -423,7 +422,7 @@ function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: Slot
             <p>
               <strong>{t.exercise.materials}:</strong>{' '}
               {item.materials
-                .map((m) => `${m.qty} ${materialLabel(m.name)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
+                .map((m) => `${m.qty} ${materialLabel(m.name, lang)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
                 .join(', ')}
             </p>
           )}

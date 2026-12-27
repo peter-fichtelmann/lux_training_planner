@@ -62,6 +62,11 @@ export const api = {
     request<{ name: string }>('POST', '/login', { name, password }),
   logout: () => request<unknown>('POST', '/logout'),
   exercises: { ...crud<ExerciseInput, Exercise>('/exercises'), list: () => request<Exercise[]>('GET', '/exercises') },
+  materials: {
+    list: () => request<string[]>('GET', '/materials'),
+    add: (name: string) => request<{ name: string }>('POST', '/materials', { name }),
+    remove: (name: string) => request<unknown>('DELETE', `/materials?name=${encodeURIComponent(name)}`),
+  },
   series: { ...crud<SeriesInput, Series>('/series'), list: () => request<Series[]>('GET', '/series') },
   trainings: {
     ...crud<TrainingInput, Training>('/trainings'),

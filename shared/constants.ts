@@ -20,24 +20,6 @@ export type Tag = (typeof TAGS)[number];
 export const SPLIT_GROUPS = ['chaser', 'beater', 'seeker', 'beginner'] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];
 
-/** Preset materials. Anything else on a card is free text. */
-export const MATERIALS = [
-  'sticks',
-  'hoop',
-  'hoopset',
-  'volleyball',
-  'dodgeball',
-  'snitch',
-  'headbands',
-  'bibs',
-  'cones',
-  'agility_ladder',
-  'tackle_pad',
-  'mats',
-  'stopwatch',
-] as const;
-export type Material = (typeof MATERIALS)[number];
-
 export const BLOCK_KINDS = [
   'warmup',
   'agility',

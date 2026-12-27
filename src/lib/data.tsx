@@ -15,6 +15,8 @@ import { api, errorText } from './api.ts';
 
 interface TeamData {
   exercises: Exercise[];
+  /** Names of the materials trainers can choose from. */
+  materials: string[];
   series: Series[];
   defaults: PlannerParams;
 }
@@ -37,12 +39,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const timer = useRef(0);
 
   const reload = useCallback(async () => {
-    const [exercises, series, defaults] = await Promise.all([
+    const [exercises, materials, series, defaults] = await Promise.all([
       api.exercises.list(),
+      api.materials.list(),
       api.series.list(),
       api.defaults.get(),
     ]);
-    setData({ exercises, series, defaults: { ...DEFAULT_PARAMS, ...defaults } });
+    setData({ exercises, materials, series, defaults: { ...DEFAULT_PARAMS, ...defaults } });
   }, []);
 
   const load = useCallback(() => {

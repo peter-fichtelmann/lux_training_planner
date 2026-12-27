@@ -91,8 +91,6 @@ export const en: Messages = {
     noDescription: 'No description yet.',
     materials: 'Materials',
     addMaterial: 'Add material',
-    otherMaterial: 'Other material …',
-    materialName: 'Name',
     quantity: 'Quantity',
     perPerson: 'per person',
     noMaterials: 'No materials needed',
@@ -108,6 +106,15 @@ export const en: Messages = {
     rangeError: 'The first value must not be larger than the second.',
     nameError: 'Please enter a name.',
     confirmDelete: (name) => `Delete “${name}”? Trainings already planned keep the exercise.`,
+  },
+
+  materials: {
+    manage: 'Manage materials',
+    hint: 'This list is shared by all trainers and appears when editing an exercise.',
+    new: 'New material',
+    create: 'Create new material …',
+    confirmRemove: (name, uses) =>
+      `Remove “${name}” from the list?${uses > 0 ? ` ${uses === 1 ? '1 exercise uses it and keeps' : `${uses} exercises use it and keep`} it.` : ''}`,
   },
 
   planner: {
@@ -158,6 +165,9 @@ export const en: Messages = {
   plan: {
     empty: 'No plan yet.',
     writeByHand: 'Write it myself',
+    paste: 'Paste a plan as text',
+    pasteHint: 'One block per line, ideally with a time. Exercises with the same name are linked to their card.',
+    pasteApply: 'Use text',
     usePlanner: 'Planner suggestion',
     openInPlanner: 'Open in planner',
     addBlock: 'Add block',

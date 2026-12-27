@@ -1031,6 +1031,19 @@ input.number {
   justify-content: flex-end;
 }
 
+
+.paste {
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+  width: 100%;
+  color: var(--ink);
+  text-align: left;
+}
+.paste .field {
+  width: 100%;
+}
+
 /* Calendar ---------------------------------------------------------------- */
 
 .month-nav {

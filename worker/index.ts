@@ -5,6 +5,7 @@ import {
   dateSchema,
   exerciseInputSchema,
   loginSchema,
+  newMaterialSchema,
   plannerParamsSchema,
   seriesInputSchema,
   trainingInputSchema,
@@ -12,6 +13,7 @@ import {
   type SeriesInput,
   type TrainingInput,
 } from '../shared/schemas.ts';
+import { normalizeMaterial } from '../shared/materials.ts';
 import {
   endSession,
   loginLimiter,
@@ -170,6 +172,37 @@ app.put('/exercises/:id', async (c) => {
 
 app.delete('/exercises/:id', async (c) => {
   await c.env.DB.prepare('DELETE FROM exercises WHERE id = ?').bind(c.req.param('id')).run();
+  return c.json({ ok: true });
+});
+
+// --- Material pool ----------------------------------------------------------
+
+app.get('/materials', async (c) => {
+  const { results } = await c.env.DB.prepare('SELECT name FROM materials ORDER BY rowid').all<{
+    name: string;
+  }>();
+  return c.json(results.map((row) => row.name));
+});
+
+/** Adding a name that exists already (in any case) returns the existing one. */
+app.post('/materials', async (c) => {
+  const name = normalizeMaterial((await readBody(c, newMaterialSchema)).name);
+  await c.env.DB.prepare(
+    'INSERT OR IGNORE INTO materials (name, created_by, created_at) VALUES (?, ?, ?)',
+  )
+    .bind(name, c.get('trainer'), new Date().toISOString())
+    .run();
+  const stored = await c.env.DB.prepare('SELECT name FROM materials WHERE name = ?')
+    .bind(name)
+    .first<string>('name');
+  return c.json({ name: stored ?? name }, 201);
+});
+
+/** Cards that use the material keep it. */
+app.delete('/materials', async (c) => {
+  await c.env.DB.prepare('DELETE FROM materials WHERE name = ?')
+    .bind(c.req.query('name') ?? '')
+    .run();
   return c.json({ ok: true });
 });
 

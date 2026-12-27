@@ -163,6 +163,42 @@ describe('exercises', () => {
   });
 });
 
+describe('materials', () => {
+  const list = async (cookie: string) => (await call('/materials', { cookie })).json<string[]>();
+  const add = async (cookie: string, name: string) =>
+    (await (await call('/materials', { cookie, body: { name } })).json<{ name: string }>()).name;
+
+  it('needs a session', async () => {
+    for (const method of ['GET', 'POST', 'DELETE'])
+      expect((await call('/materials?name=hoop', { method, ...(method === 'POST' ? { body: { name: 'x' } } : {}) })).status).toBe(401);
+  });
+
+  it('starts without the retired materials, also on the cards', async () => {
+    const cookie = await login();
+    const pool = await list(cookie);
+    expect(pool).toEqual(['sticks', 'hoop', 'hoopset', 'volleyball', 'dodgeball', 'flagset', 'cones', 'agility_ladder', 'tackle_pad']);
+    const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();
+    for (const { materials } of cards) for (const m of materials) expect(pool).toContain(m.name);
+    expect(cards.find((e) => e.name === 'Spielen (5 vs 5)')!.materials).toEqual([
+      { name: 'sticks', qty: 1, perPerson: true },
+      { name: 'volleyball', qty: 1, perPerson: false },
+      { name: 'dodgeball', qty: 2, perPerson: false },
+      { name: 'hoopset', qty: 2, perPerson: false },
+    ]);
+  });
+
+  it('adds once, recognises known names and removes', async () => {
+    const cookie = await login();
+    expect(await add(cookie, ' Pylone 50% / groß ')).toBe('Pylone 50% / groß');
+    expect(await add(cookie, 'PYLONE 50% / groß')).toBe('Pylone 50% / groß');
+    expect(await add(cookie, 'Hütchen')).toBe('cones');
+    expect(await list(cookie)).toHaveLength(10);
+    await call(`/materials?name=${encodeURIComponent('Pylone 50% / groß')}`, { cookie, method: 'DELETE' });
+    expect(await list(cookie)).toHaveLength(9);
+    expect((await call('/materials', { cookie, body: { name: ' ' } })).status).toBe(400);
+  });
+});
+
 describe('calendar', () => {
   it('allows only one stored training per series date', async () => {
     const cookie = await login();

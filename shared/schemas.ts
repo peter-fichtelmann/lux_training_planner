@@ -10,9 +10,12 @@ const id = z.string().min(1).max(64);
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const dateSchema = z.string().refine(dateIsValid);
 
+const materialName = z.string().trim().min(1).max(60);
+export const newMaterialSchema = z.object({ name: materialName });
+
 export const materialSchema = z.object({
-  /** A key from MATERIALS or free text. */
-  name: z.string().trim().min(1).max(60),
+  /** A key from shared/materials.ts or free text. */
+  name: materialName,
   qty: z.number().int().min(1).max(99),
   perPerson: z.boolean(),
 });

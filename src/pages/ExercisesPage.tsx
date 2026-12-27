@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
 import { TAGS, type Tag } from '../../shared/constants.ts';
+import { materialLabel } from '../../shared/materials.ts';
 import type { Exercise } from '../../shared/schemas.ts';
 import { ExerciseForm } from '../components/ExerciseForm.tsx';
 import { filterExercises } from '../components/ExercisePicker.tsx';
 import { Chips, TagList } from '../components/Fields.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { MaterialPoolDialog } from '../components/MaterialPool.tsx';
 import { Complexity, Flames } from '../components/Scale.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { useData } from '../lib/data.tsx';
 import { range } from '../lib/format.ts';
-import { materialLabel } from '../lib/materials.ts';
 
 export function ExercisesPage() {
   const { t } = useI18n();
@@ -17,6 +18,7 @@ export function ExercisesPage() {
   const [query, setQuery] = useState('');
   const [tags, setTags] = useState<Tag[]>([]);
   const [onlyReview, setOnlyReview] = useState(false);
+  const [showPool, setShowPool] = useState(false);
   const [editing, setEditing] = useState<Exercise | 'new' | null>(null);
 
   const review = exercises.filter((e) => e.needsReview).length;
@@ -29,9 +31,14 @@ export function ExercisesPage() {
     <div className="page">
       <div className="page-title">
         <h1>{t.nav.exercises}</h1>
-        <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
-          <Icon name="plus" /> {t.exercise.new}
-        </button>
+        <div className="button-row">
+          <button type="button" className="button" onClick={() => setShowPool(true)}>
+            {t.materials.manage}
+          </button>
+          <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
+            <Icon name="plus" /> {t.exercise.new}
+          </button>
+        </div>
       </div>
 
       <div className="filters">
@@ -55,13 +62,14 @@ export function ExercisesPage() {
         ))}
       </ul>
 
+      {showPool && <MaterialPoolDialog onClose={() => setShowPool(false)} />}
       {editing && <ExerciseForm exercise={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }
 
 function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <article className="card">
       <header>
@@ -99,7 +107,7 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
         {e.materials.length === 0
           ? t.exercise.noMaterials
           : e.materials
-              .map((m) => `${m.qty} ${materialLabel(m.name)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
+              .map((m) => `${m.qty} ${materialLabel(m.name, lang)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
               .join(' · ')}
       </p>
       <TagList tags={e.tags} />

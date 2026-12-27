@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import { parsePlan } from '../../shared/parsePlan.ts';
 import { newBlock, textItem } from '../../shared/plan.ts';
 import type { Plan, Training, TrainingInput } from '../../shared/schemas.ts';
 import { dateIsValid, today } from '../../shared/time.ts';
@@ -67,7 +68,8 @@ export function TrainingPage() {
 
 function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload: () => void }) {
   const { t, lang } = useI18n();
-  const { defaults, notify } = useData();
+  const { defaults, exercises, notify } = useData();
+  const [pasted, setPasted] = useState('');
   const navigate = useNavigate();
   const [stored, setStored] = useState<Training | null>(loaded.stored);
   const [baseline, setBaseline] = useState(loaded.input);
@@ -76,7 +78,7 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
   const [busy, setBusy] = useState(false);
   const patch = (change: Partial<TrainingInput>) => setForm((current) => ({ ...current, ...change }));
 
-  const isDirty = JSON.stringify(form) !== JSON.stringify(baseline);
+  const isDirty = pasted.trim() !== '' || JSON.stringify(form) !== JSON.stringify(baseline);
   const dirty = useRef(false);
   dirty.current = isDirty;
 
@@ -151,6 +153,13 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
       params: null,
       blocks: [newBlock('warmup', defaults.warmupMinutes || 15, textItem(t.kinds.warmup))],
     });
+  const usePasted = () => {
+    const parsed = parsePlan(pasted, exercises, { ...form, participants: defaults.participants });
+    if (!parsed) return;
+    const { plan, startTime, endTime, intro } = parsed;
+    patch({ plan, startTime, endTime, note: [form.note, intro].filter(Boolean).join('\n').slice(0, 5000) });
+    setPasted('');
+  };
   const cancelled = form.status === 'cancelled';
   const conflict = error instanceof ApiFailure && error.code === 'conflict';
 
@@ -185,7 +194,7 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
       <section>
         <div className="section-title">
           <h2>{t.training.plan}</h2>
-          <button type="button" className="button" disabled={busy} onClick={openPlanner}>
+          <button type="button" className="button" disabled={busy || pasted.trim() !== ''} onClick={openPlanner}>
             <Icon name="dice" /> {form.plan ? t.plan.openInPlanner : t.plan.usePlanner}
           </button>
         </div>
@@ -194,6 +203,20 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
         ) : (
           <div className="empty">
             <p>{t.plan.empty}</p>
+            <div className="paste">
+              <Field label={t.plan.paste} hint={t.plan.pasteHint}>
+                <textarea
+                  rows={8}
+                  maxLength={20000}
+                  placeholder={'18:30 - 18:45 Aufwärmen\n18:45 - 18:50 Agility\n…'}
+                  value={pasted}
+                  onChange={(e) => setPasted(e.target.value)}
+                />
+              </Field>
+              <button type="button" className="button button-primary" disabled={!pasted.trim()} onClick={usePasted}>
+                {t.plan.pasteApply}
+              </button>
+            </div>
             <button type="button" className="button" onClick={writeByHand}>
               <Icon name="edit" /> {t.plan.writeByHand}
             </button>
@@ -220,7 +243,7 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
           </p>
         )}
         {isDirty && error === null && <span className="unsaved">{t.training.unsaved}</span>}
-        <button type="button" className="button button-primary" disabled={busy || (!isDirty && stored !== null) || !form.title.trim()} onClick={() => void submit(form)}>
+        <button type="button" className="button button-primary" disabled={busy || pasted.trim() !== '' || (!isDirty && stored !== null) || !form.title.trim()} onClick={() => void submit(form)}>
           {t.save}
         </button>
       </div>

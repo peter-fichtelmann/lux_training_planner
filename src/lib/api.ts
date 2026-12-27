@@ -4,6 +4,7 @@ import type {
   PlannerParams,
   Series,
   SeriesInput,
+  TagEntry,
   Training,
   TrainingInput,
 } from '../../shared/schemas.ts';
@@ -66,6 +67,13 @@ export const api = {
     list: () => request<string[]>('GET', '/materials'),
     add: (name: string) => request<{ name: string }>('POST', '/materials', { name }),
     remove: (name: string) => request<unknown>('DELETE', `/materials?name=${encodeURIComponent(name)}`),
+  },
+  tags: {
+    list: () => request<TagEntry[]>('GET', '/tags'),
+    add: (label: string) => request<TagEntry>('POST', '/tags', { label }),
+    rename: (key: string, label: string | null) =>
+      request<TagEntry>('PUT', `/tags/${encodeURIComponent(key)}`, { label }),
+    remove: (key: string) => request<unknown>('DELETE', `/tags/${encodeURIComponent(key)}`),
   },
   series: { ...crud<SeriesInput, Series>('/series'), list: () => request<Series[]>('GET', '/series') },
   trainings: {

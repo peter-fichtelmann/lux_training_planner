@@ -1,21 +1,21 @@
 import type { PlannerParams } from './schemas.ts';
 
-export const TAGS = [
+/** Key of a tag. Trainers can add their own; the keys below come with the app. */
+export type Tag = string;
+
+/** Tags the planner needs for its blocks and split groups. They can be renamed, but not removed. */
+export const REQUIRED_TAGS: readonly Tag[] = [
   'chaser',
   'beater',
   'seeker',
   'beginner',
   'throwing',
-  'longshots',
-  'physical',
-  'body_contact_with_ground',
   'warmup',
   'agility_ladder',
   'relay',
   'game',
   'finisher',
-] as const;
-export type Tag = (typeof TAGS)[number];
+];
 
 export const SPLIT_GROUPS = ['chaser', 'beater', 'seeker', 'beginner'] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];

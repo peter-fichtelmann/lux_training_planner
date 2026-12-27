@@ -4,7 +4,7 @@ import { toMinutes, toTime } from '../../shared/time.ts';
 import type { Messages } from '../i18n/de.ts';
 
 /** The plan as plain lines, e.g. "18:30 - 18:45 Aufwärmen". */
-export function planToText(plan: Plan, startTime: string, t: Messages): string {
+export function planToText(plan: Plan, startTime: string, t: Messages, tagLabel: (tag: string) => string): string {
   const lines: string[] = [];
   const line = (start: number, minutes: number, text: string, indent = '') =>
     lines.push(`${indent}${toTime(start)} - ${toTime(start + minutes)} ${text}`);
@@ -16,7 +16,7 @@ export function planToText(plan: Plan, startTime: string, t: Messages): string {
     if (block.tracks) {
       line(start, minutes, t.kinds.split);
       for (const track of block.tracks) {
-        lines.push(`  ${t.tags[track.group]} (${track.players}):`);
+        lines.push(`  ${tagLabel(track.group)} (${track.players}):`);
         let trackStart = start;
         for (const slot of track.slots) {
           line(trackStart, slot.minutes, label(slot), '  ');

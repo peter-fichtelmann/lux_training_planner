@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TAGS, type Tag } from '../../shared/constants.ts';
+import type { Tag } from '../../shared/constants.ts';
 import { materialLabel } from '../../shared/materials.ts';
 import type { Exercise } from '../../shared/schemas.ts';
 import { ExerciseForm } from '../components/ExerciseForm.tsx';
@@ -7,6 +7,7 @@ import { filterExercises } from '../components/ExercisePicker.tsx';
 import { Chips, TagList } from '../components/Fields.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { MaterialPoolDialog } from '../components/MaterialPool.tsx';
+import { TagPoolDialog } from '../components/TagPool.tsx';
 import { Complexity, Flames } from '../components/Scale.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { useData } from '../lib/data.tsx';
@@ -14,17 +15,18 @@ import { range } from '../lib/format.ts';
 
 export function ExercisesPage() {
   const { t } = useI18n();
-  const { exercises } = useData();
+  const { exercises, tags: allTags, tagLabel } = useData();
   const [query, setQuery] = useState('');
   const [tags, setTags] = useState<Tag[]>([]);
   const [onlyReview, setOnlyReview] = useState(false);
   const [showPool, setShowPool] = useState(false);
+  const [showTags, setShowTags] = useState(false);
   const [editing, setEditing] = useState<Exercise | 'new' | null>(null);
 
   const review = exercises.filter((e) => e.needsReview).length;
   const shown = useMemo(
-    () => filterExercises(exercises, query, tags).filter((e) => !onlyReview || e.needsReview),
-    [exercises, query, tags, onlyReview],
+    () => filterExercises(exercises, query, tags.filter((tag) => allTags.includes(tag))).filter((e) => !onlyReview || e.needsReview),
+    [exercises, allTags, query, tags, onlyReview],
   );
 
   return (
@@ -32,6 +34,9 @@ export function ExercisesPage() {
       <div className="page-title">
         <h1>{t.nav.exercises}</h1>
         <div className="button-row">
+          <button type="button" className="button" onClick={() => setShowTags(true)}>
+            {t.tagPool.manage}
+          </button>
           <button type="button" className="button" onClick={() => setShowPool(true)}>
             {t.materials.manage}
           </button>
@@ -43,7 +48,7 @@ export function ExercisesPage() {
 
       <div className="filters">
         <input type="search" aria-label={t.exercise.search} placeholder={t.exercise.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-        <Chips options={TAGS} selected={tags} onChange={setTags} label={t.exercise.filterTags} text={(tag) => t.tags[tag]} />
+        <Chips options={allTags} selected={tags.filter((tag) => allTags.includes(tag))} onChange={setTags} label={t.exercise.filterTags} text={tagLabel} />
         {(review > 0 || onlyReview) && (
           <button type="button" className="chip chip-review" aria-pressed={onlyReview} onClick={() => setOnlyReview(!onlyReview)}>
             {t.exercise.onlyReview(review)}
@@ -62,6 +67,7 @@ export function ExercisesPage() {
         ))}
       </ul>
 
+      {showTags && <TagPoolDialog onClose={() => setShowTags(false)} />}
       {showPool && <MaterialPoolDialog onClose={() => setShowPool(false)} />}
       {editing && <ExerciseForm exercise={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </div>

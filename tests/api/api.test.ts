@@ -1,7 +1,7 @@
 import { applyD1Migrations, createExecutionContext, env } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_PARAMS } from '../../shared/constants.ts';
-import { exerciseInputSchema, type Exercise, type Series, type Training } from '../../shared/schemas.ts';
+import { exerciseInputSchema, type Exercise, type Series, type TagEntry, type Training } from '../../shared/schemas.ts';
 import { MAX_ATTEMPTS } from '../../worker/auth.ts';
 import app from '../../worker/index.ts';
 
@@ -147,7 +147,7 @@ describe('exercises', () => {
 
   it('refuses invalid cards', async () => {
     const cookie = await login();
-    for (const patch of [{ name: ' ' }, { intensityMin: 4, intensityMax: 2 }, { complexity: 6 }, { tags: ['x'] }, { playersMin: 0 }])
+    for (const patch of [{ name: ' ' }, { intensityMin: 4, intensityMax: 2 }, { complexity: 6 }, { tags: [''] }, { playersMin: 0 }])
       expect((await call('/exercises', { cookie, body: { ...exercise, ...patch } })).status).toBe(400);
   });
 
@@ -196,6 +196,50 @@ describe('materials', () => {
     await call(`/materials?name=${encodeURIComponent('Pylone 50% / groß')}`, { cookie, method: 'DELETE' });
     expect(await list(cookie)).toHaveLength(9);
     expect((await call('/materials', { cookie, body: { name: ' ' } })).status).toBe(400);
+  });
+});
+
+describe('tags', () => {
+  const list = async (cookie: string) => (await call('/tags', { cookie })).json<TagEntry[]>();
+
+  it('needs a session', async () => {
+    expect((await call('/tags')).status).toBe(401);
+    expect((await call('/tags', { body: { label: 'x' } })).status).toBe(401);
+    for (const method of ['PUT', 'DELETE'])
+      expect((await call('/tags/longshots', { method, body: { label: 'x' } })).status).toBe(401);
+  });
+
+  it('adds, renames and removes a tag, also from cards', async () => {
+    const cookie = await login();
+    expect(await list(cookie)).toHaveLength(13);
+    const added = await call('/tags', { cookie, body: { label: ' Keeper ' } });
+    expect(added.status).toBe(201);
+    const { key, label } = await added.json<TagEntry>();
+    expect(label).toBe('Keeper');
+    expect((await call('/tags', { cookie, body: { label: 'keeper' } })).status).toBe(409);
+    const card = await (await call('/exercises', { cookie, body: { ...exercise, tags: ['chaser', key] } })).json<Exercise>();
+    expect((await call(`/tags/${key}`, { cookie, method: 'PUT', body: { label: 'Torwart' } })).status).toBe(200);
+    expect(await list(cookie)).toContainEqual({ key, label: 'Torwart' });
+    const only = await (await call('/exercises', { cookie, body: { ...exercise, tags: [key] } })).json<Exercise>();
+
+    expect((await call(`/tags/${key}`, { cookie, method: 'DELETE' })).status).toBe(200);
+    expect(await list(cookie)).toHaveLength(13);
+    const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();
+    expect(cards.find((e) => e.id === card.id)).toMatchObject({ tags: ['chaser'], version: 2 });
+    expect(cards.find((e) => e.id === only.id)!.tags).toEqual([]);
+    expect(cards.find((e) => e.id === 'starter-01')).toMatchObject({ tags: ['warmup'], version: 1 });
+    for (const e of [card, only]) await call(`/exercises/${e.id}`, { cookie, method: 'DELETE' });
+  });
+
+  it('renames built-in tags and back, but never removes those the planner needs', async () => {
+    const cookie = await login();
+    const rename = (label: string | null) => call('/tags/chaser', { cookie, method: 'PUT', body: { label } });
+    await rename('Jäger');
+    expect(await list(cookie)).toContainEqual({ key: 'chaser', label: 'Jäger' });
+    await rename(null);
+    expect(await list(cookie)).toContainEqual({ key: 'chaser', label: null });
+    expect((await call('/tags/chaser', { cookie, method: 'DELETE' })).status).toBe(400);
+    expect((await call('/tags/nope', { cookie, method: 'PUT', body: { label: 'x' } })).status).toBe(404);
   });
 });
 

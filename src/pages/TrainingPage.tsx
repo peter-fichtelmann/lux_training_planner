@@ -68,7 +68,7 @@ export function TrainingPage() {
 
 function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload: () => void }) {
   const { t, lang } = useI18n();
-  const { defaults, exercises, notify } = useData();
+  const { defaults, exercises, notify, tagLabel } = useData();
   const [pasted, setPasted] = useState('');
   const navigate = useNavigate();
   const [stored, setStored] = useState<Training | null>(loaded.stored);
@@ -154,7 +154,7 @@ function TrainingEditor({ loaded, onReload }: { loaded: LoadedTraining; onReload
       blocks: [newBlock('warmup', defaults.warmupMinutes || 15, textItem(t.kinds.warmup))],
     });
   const usePasted = () => {
-    const parsed = parsePlan(pasted, exercises, { ...form, participants: defaults.participants });
+    const parsed = parsePlan(pasted, exercises, { ...form, participants: defaults.participants }, tagLabel);
     if (!parsed) return;
     const { plan, startTime, endTime, intro } = parsed;
     patch({ plan, startTime, endTime, note: [form.note, intro].filter(Boolean).join('\n').slice(0, 5000) });

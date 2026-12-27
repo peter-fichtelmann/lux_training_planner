@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TAGS, type Tag } from '../../shared/constants.ts';
+import type { Tag } from '../../shared/constants.ts';
 import { textItem, toItem } from '../../shared/plan.ts';
 import type { Exercise, PlanItem } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -27,7 +27,7 @@ export function ExercisePicker({
   onClose: () => void;
 }) {
   const { t } = useI18n();
-  const { exercises } = useData();
+  const { exercises, tags: allTags, tagLabel } = useData();
   const [query, setQuery] = useState('');
   const [tags, setTags] = useState<Tag[]>(initialTags);
   const [text, setText] = useState('');
@@ -52,7 +52,7 @@ export function ExercisePicker({
       <Field label={t.exercise.search}>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       </Field>
-      <Chips options={TAGS} selected={tags} onChange={setTags} label={t.exercise.filterTags} text={(tag) => t.tags[tag]} />
+      <Chips options={allTags} selected={tags} onChange={setTags} label={t.exercise.filterTags} text={tagLabel} />
       <ul className="picker-list">
         {matches.map((exercise) => (
           <li key={exercise.id}>

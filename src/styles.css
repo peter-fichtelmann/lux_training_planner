@@ -615,6 +615,13 @@ input.number {
   border-radius: var(--radius);
   background: var(--surface);
 }
+.series-list li > span {
+  display: flex;
+  flex: none;
+}
+.series-list .inline-form {
+  flex: 1;
+}
 .series-list li > div {
   display: grid;
 }

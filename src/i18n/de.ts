@@ -1,4 +1,4 @@
-import type { BlockKind, Tag } from '../../shared/constants.ts';
+import type { BlockKind } from '../../shared/constants.ts';
 import type { EmptyReason } from '../../shared/schemas.ts';
 
 export const de = {
@@ -23,6 +23,7 @@ export const de = {
     too_many_attempts: 'Zu viele Versuche. Bitte in 15 Minuten noch einmal probieren.',
     not_configured: 'Der Server ist noch nicht eingerichtet: Passwort oder Session-Secret fehlt.',
     conflict: 'Jemand anderes hat hier inzwischen etwas gespeichert. Lade neu, um den aktuellen Stand zu sehen.',
+    tag_exists: 'Diesen Tag gibt es schon.',
     not_found: 'Dieser Eintrag wurde inzwischen gelöscht.',
     invalid: 'Einige Angaben sind ungültig. Bitte prüfe die Felder.',
     network: 'Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.',
@@ -61,7 +62,7 @@ export const de = {
     relay: 'Staffel',
     game: 'Spiel',
     finisher: 'Finisher',
-  } satisfies Record<Tag, string>,
+  },
 
   kinds: {
     warmup: 'Aufwärmen',
@@ -109,6 +110,15 @@ export const de = {
     confirmDelete: (name: string) => `„${name}“ löschen? Bereits geplante Trainings behalten die Übung.`,
   },
 
+  tagPool: {
+    manage: 'Tags verwalten',
+    hint: 'Diese Liste gilt für alle Trainer. Ein neuer Name erscheint sofort auf allen Karten.',
+    name: 'Name',
+    new: 'Neuer Tag',
+    required: 'Vom Planer benötigt, nur umbenennen möglich',
+    confirmRemove: (name: string, uses: number) =>
+      `Tag „${name}“ entfernen?${uses > 0 ? ` Er wird auch von ${uses === 1 ? '1 Übung' : `${uses} Übungen`} gelöscht.` : ''}`,
+  },
   materials: {
     manage: 'Material verwalten',
     hint: 'Diese Liste gilt für alle Trainer und erscheint beim Bearbeiten einer Übung.',

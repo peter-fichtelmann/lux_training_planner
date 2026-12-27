@@ -22,6 +22,7 @@ export const en: Messages = {
     too_many_attempts: 'Too many attempts. Please try again in 15 minutes.',
     not_configured: 'The server is not set up yet: the password or session secret is missing.',
     conflict: 'Someone else has saved changes here in the meantime. Reload to see the current version.',
+    tag_exists: 'This tag already exists.',
     not_found: 'This entry has been deleted in the meantime.',
     invalid: 'Some entries are not valid. Please check the fields.',
     network: 'No connection. Please check your internet and try again.',
@@ -108,6 +109,15 @@ export const en: Messages = {
     confirmDelete: (name) => `Delete “${name}”? Trainings already planned keep the exercise.`,
   },
 
+  tagPool: {
+    manage: 'Manage tags',
+    hint: 'This list is shared by all trainers. A new name shows up on all cards right away.',
+    name: 'Name',
+    new: 'New tag',
+    required: 'Needed by the planner, can only be renamed',
+    confirmRemove: (name, uses) =>
+      `Remove the tag “${name}”?${uses > 0 ? ` It will also be taken off ${uses === 1 ? '1 exercise' : `${uses} exercises`}.` : ''}`,
+  },
   materials: {
     manage: 'Manage materials',
     hint: 'This list is shared by all trainers and appears when editing an exercise.',

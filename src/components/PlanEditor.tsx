@@ -106,7 +106,7 @@ export function PlanEditor({
   editParticipants?: boolean;
 }) {
   const { t, lang } = useI18n();
-  const { exercises, defaults, notify } = useData();
+  const { exercises, defaults, notify, tagLabel } = useData();
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const [picking, setPicking] = useState<Picking | null>(null);
   const warnings = useMemo(() => checkPlan(plan), [plan]);
@@ -166,7 +166,7 @@ export function PlanEditor({
     });
 
   const copy = () =>
-    navigator.clipboard.writeText(planToText(plan, startTime, t)).then(
+    navigator.clipboard.writeText(planToText(plan, startTime, t, tagLabel)).then(
       () => notify(t.plan.copied),
       () => notify(t.plan.copyFailed),
     );
@@ -295,6 +295,7 @@ function SplitBlock({
   renderSlot: (track: Track, slot: Slot, start: number, index: number) => React.ReactNode;
 }) {
   const { t } = useI18n();
+  const { tagLabel } = useData();
   const minutes = blockMinutes(block);
   return (
     <li className="split">
@@ -316,9 +317,9 @@ function SplitBlock({
           return (
             <section key={track.group} className="track" data-group={track.group}>
               <header>
-                <h4>{t.tags[track.group]}</h4>
+                <h4>{tagLabel(track.group)}</h4>
                 <Stepper
-                  label={t.planner.groupSize(t.tags[track.group])}
+                  label={t.planner.groupSize(tagLabel(track.group))}
                   value={track.players}
                   min={1}
                   max={99}

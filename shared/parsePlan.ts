@@ -9,7 +9,7 @@ const TIMED_LINE = new RegExp(
   'i',
 );
 /** Group heading as written by "copy as text", e.g. "Chaser (9):". */
-const GROUP_LINE = /^\s*([\p{L}]+)\s*\((\d{1,2})\):?\s*$/u;
+const GROUP_LINE = /^\s*(\S.*?)\s*\((\d{1,2})\):?\s*$/;
 const GROUP_NAMES: Record<string, SplitGroup> = { anfänger: 'beginner' };
 
 const MAX_BLOCKS = 80;
@@ -46,6 +46,7 @@ export function parsePlan(
   text: string,
   exercises: Exercise[],
   training: { startTime: string; endTime: string; participants: number },
+  tagLabel: (tag: string) => string = (tag) => tag,
 ): ParsedPlan | null {
   const rows = text.split(/\r?\n/).filter((row) => row.trim());
   if (rows.length === 0) return null;
@@ -58,7 +59,7 @@ export function parsePlan(
     const last = main.at(-1);
     const heading = GROUP_LINE.exec(row);
     const word = heading?.[1]!.toLowerCase() ?? '';
-    const group = GROUP_NAMES[word] ?? SPLIT_GROUPS.find((name) => name === word);
+    const group = GROUP_NAMES[word] ?? SPLIT_GROUPS.find((name) => name === word || tagLabel(name).toLowerCase() === word);
     if (heading && group && last && Number(heading[2]) > 0) {
       const tracks = groups.get(last) ?? [];
       if (!tracks.some((track) => track.group === group)) {

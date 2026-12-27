@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BLOCK_KINDS, SPLIT_GROUPS, TAGS } from './constants.ts';
+import { BLOCK_KINDS, SPLIT_GROUPS } from './constants.ts';
 import { dateIsValid } from './time.ts';
 
 const scale = z.number().int().min(1).max(5);
@@ -9,6 +9,16 @@ const id = z.string().min(1).max(64);
 
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const dateSchema = z.string().refine(dateIsValid);
+
+const tagKeys = z.array(z.string().min(1).max(64)).max(100);
+const tagLabel = z.string().trim().min(1).max(40);
+export const newTagSchema = z.object({ label: tagLabel });
+/** null brings back the built-in name. */
+export const renameTagSchema = z.object({ label: tagLabel.nullable() });
+export interface TagEntry {
+  key: string;
+  label: string | null;
+}
 
 const materialName = z.string().trim().min(1).max(60);
 export const newMaterialSchema = z.object({ name: materialName });
@@ -32,7 +42,7 @@ const cardFields = z.object({
   playersMax: players,
   minutesMin: cardMinutes,
   minutesMax: cardMinutes,
-  tags: z.array(z.enum(TAGS)).max(TAGS.length),
+  tags: tagKeys,
 });
 
 export const exerciseInputSchema = cardFields.refine(
@@ -93,7 +103,7 @@ export const plannerParamsSchema = z.object({
   participants: players,
   startTime: timeSchema,
   endTime: timeSchema,
-  focus: z.array(z.enum(TAGS)).max(TAGS.length),
+  focus: tagKeys,
   split: z.boolean(),
   splitGroups: z.array(z.enum(SPLIT_GROUPS)).max(SPLIT_GROUPS.length),
   splitMinutes: blockMinutes,

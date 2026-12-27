@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_PARAMS } from '../../shared/constants.ts';
-import type { Exercise, PlannerParams, Series } from '../../shared/schemas.ts';
+import { DEFAULT_PARAMS, type Tag } from '../../shared/constants.ts';
+import type { Exercise, PlannerParams, Series, TagEntry } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { api, errorText } from './api.ts';
 
@@ -17,11 +17,16 @@ interface TeamData {
   exercises: Exercise[];
   /** Names of the materials trainers can choose from. */
   materials: string[];
+  tagEntries: TagEntry[];
   series: Series[];
   defaults: PlannerParams;
 }
 
-interface DataContextValue extends TeamData {
+interface DataContextValue extends Omit<TeamData, 'tagEntries'> {
+  /** Keys of all available tags. */
+  tags: Tag[];
+  /** Name of a tag in the current language. */
+  tagLabel: (tag: Tag) => string;
   reload: () => Promise<void>;
   /** Shows a short message at the bottom of the screen. */
   notify: (message: string) => void;
@@ -39,13 +44,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const timer = useRef(0);
 
   const reload = useCallback(async () => {
-    const [exercises, materials, series, defaults] = await Promise.all([
+    const [exercises, materials, tagEntries, series, defaults] = await Promise.all([
       api.exercises.list(),
       api.materials.list(),
+      api.tags.list(),
       api.series.list(),
       api.defaults.get(),
     ]);
-    setData({ exercises, materials, series, defaults: { ...DEFAULT_PARAMS, ...defaults } });
+    const params = { ...DEFAULT_PARAMS, ...defaults };
+    // A removed tag must not linger invisibly in the saved focus.
+    const focus = params.focus.filter((tag) => tagEntries.some((entry) => entry.key === tag));
+    setData({ exercises, materials, tagEntries, series, defaults: { ...params, focus } });
   }, []);
 
   const load = useCallback(() => {
@@ -70,8 +79,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const notifyError = useCallback((error: unknown) => notify(errorText(error, t)), [notify, t]);
 
   const value = useMemo(
-    () => data && { ...data, reload, notify, notifyError },
-    [data, reload, notify, notifyError],
+    () => {
+      if (!data) return null;
+      const { tagEntries, ...rest } = data;
+      const labels = new Map(tagEntries.map(({ key, label }) => [key, label]));
+      const tagLabel = (tag: Tag) =>
+        labels.get(tag) ?? (t.tags as Record<string, string>)[tag] ?? tag;
+      return { ...rest, tags: tagEntries.map(({ key }) => key), tagLabel, reload, notify, notifyError };
+    },
+    [data, t, reload, notify, notifyError],
   );
 
   if (!value)

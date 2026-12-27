@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { TAGS } from '../../shared/constants.ts';
 import { materialLabel } from '../../shared/materials.ts';
 import type { Exercise, ExerciseInput, MaterialEntry } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -28,7 +27,7 @@ const LEVELS = [1, 2, 3, 4, 5];
 
 export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null; onClose: () => void }) {
   const { t } = useI18n();
-  const { reload, notify } = useData();
+  const { reload, notify, tags, tagLabel } = useData();
   const [form, setForm] = useState<ExerciseInput>(() => {
     if (!exercise) return EMPTY;
     const { id: _id, version: _v, updatedAt: _at, updatedBy: _by, needsReview: _r, ...input } = exercise;
@@ -58,7 +57,7 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
     if (!form.name.trim()) return setError(t.exercise.nameError);
     if (form.playersMin > form.playersMax || form.minutesMin > form.minutesMax)
       return setError(t.exercise.rangeError);
-    const input = { ...form, materials: form.materials.filter((m) => m.name.trim()) };
+    const input = { ...form, tags: form.tags.filter((tag) => tags.includes(tag)), materials: form.materials.filter((m) => m.name.trim()) };
     if (await finish(() => (exercise ? api.exercises.update(exercise, input) : api.exercises.create(input))))
       notify(t.saved);
   };
@@ -84,7 +83,7 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
 
         <div className="field">
           <span className="field-label">{t.exercise.tags}</span>
-          <Chips options={TAGS} selected={form.tags} onChange={(tags) => patch({ tags })} label={t.exercise.tags} text={(tag) => t.tags[tag]} />
+          <Chips options={tags} selected={form.tags} onChange={(selected) => patch({ tags: selected })} label={t.exercise.tags} text={tagLabel} />
         </div>
 
         <div className="field">

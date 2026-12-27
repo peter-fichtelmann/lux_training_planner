@@ -6,13 +6,17 @@ import {
   exerciseInputSchema,
   loginSchema,
   newMaterialSchema,
+  newTagSchema,
   plannerParamsSchema,
+  renameTagSchema,
   seriesInputSchema,
   trainingInputSchema,
   type ExerciseInput,
   type SeriesInput,
+  type TagEntry,
   type TrainingInput,
 } from '../shared/schemas.ts';
+import { REQUIRED_TAGS } from '../shared/constants.ts';
 import { normalizeMaterial } from '../shared/materials.ts';
 import {
   endSession,
@@ -203,6 +207,57 @@ app.delete('/materials', async (c) => {
   await c.env.DB.prepare('DELETE FROM materials WHERE name = ?')
     .bind(c.req.query('name') ?? '')
     .run();
+  return c.json({ ok: true });
+});
+
+// --- Tags -------------------------------------------------------------------
+
+function explainTagError(error: unknown): never {
+  if (String(error).includes('UNIQUE constraint')) throw new ApiError(409, 'tag_exists');
+  throw error;
+}
+
+app.get('/tags', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    'SELECT key, label FROM tags ORDER BY rowid',
+  ).all<TagEntry>();
+  return c.json(results);
+});
+
+app.post('/tags', async (c) => {
+  const { label } = await readBody(c, newTagSchema);
+  const row = await c.env.DB.prepare(
+    'INSERT INTO tags (key, label, created_by, created_at) VALUES (?, ?, ?, ?) RETURNING key, label',
+  )
+    .bind(crypto.randomUUID(), label, c.get('trainer'), new Date().toISOString())
+    .first<TagEntry>()
+    .catch(explainTagError);
+  return c.json(row, 201);
+});
+
+app.put('/tags/:key', async (c) => {
+  const { label } = await readBody(c, renameTagSchema);
+  const row = await c.env.DB.prepare('UPDATE tags SET label = ? WHERE key = ? RETURNING key, label')
+    .bind(label, c.req.param('key'))
+    .first<TagEntry>()
+    .catch(explainTagError);
+  if (!row) throw new ApiError(404, 'not_found');
+  return c.json(row);
+});
+
+/** Also takes the tag off every card. */
+app.delete('/tags/:key', async (c) => {
+  const key = c.req.param('key');
+  if (REQUIRED_TAGS.includes(key)) throw new ApiError(400, 'invalid');
+  const { DB } = c.env;
+  await DB.batch([
+    DB.prepare(
+      `UPDATE exercises SET version = version + 1,
+         tags = (SELECT json_group_array(value) FROM json_each(exercises.tags) WHERE value <> ?1)
+       WHERE EXISTS (SELECT 1 FROM json_each(exercises.tags) WHERE value = ?1)`,
+    ).bind(key),
+    DB.prepare('DELETE FROM tags WHERE key = ?').bind(key),
+  ]);
   return c.json({ ok: true });
 });
 

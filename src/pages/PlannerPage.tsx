@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { SPLIT_GROUPS, TAGS } from '../../shared/constants.ts';
+import { SPLIT_GROUPS } from '../../shared/constants.ts';
 import { generatePlan, groupSizes, mainMinutes } from '../../shared/planner.ts';
 import { calendarEntries, type CalendarEntry } from '../../shared/recurrence.ts';
 import type { Plan, PlannerParams } from '../../shared/schemas.ts';
@@ -72,9 +72,12 @@ export function PlannerPage() {
 
 function Planner({ target, initial }: { target: LoadedTraining | null; initial: Draft }) {
   const { t, lang } = useI18n();
-  const { exercises, defaults, reload, notify, notifyError } = useData();
+  const { exercises, tags, defaults, reload, notify, notifyError } = useData();
   const navigate = useNavigate();
-  const [params, setParams] = useState(initial.params);
+  const [params, setParams] = useState(() => ({
+    ...initial.params,
+    focus: initial.params.focus.filter((tag) => tags.includes(tag)),
+  }));
   const [plan, setPlan] = useState(initial.plan);
   const [showSettings, setShowSettings] = useState(initial.plan === null);
   const [error, setError] = useState<string | null>(null);
@@ -232,6 +235,7 @@ function Planner({ target, initial }: { target: LoadedTraining | null; initial: 
 
 function Settings({ params, onChange }: { params: PlannerParams; onChange: (patch: Partial<PlannerParams>) => void }) {
   const { t } = useI18n();
+  const { tags, tagLabel } = useData();
   const sizes = groupSizes(params);
   const left = mainMinutes(params);
   const total = toMinutes(params.endTime) - toMinutes(params.startTime);
@@ -271,7 +275,7 @@ function Settings({ params, onChange }: { params: PlannerParams; onChange: (patc
 
       <fieldset>
         <legend>{t.planner.focus}</legend>
-        <Chips options={TAGS} selected={params.focus} onChange={(focus) => onChange({ focus })} label={t.planner.focus} text={(tag) => t.tags[tag]} />
+        <Chips options={tags} selected={params.focus} onChange={(focus) => onChange({ focus })} label={t.planner.focus} text={tagLabel} />
         <p className="hint">{t.planner.focusHint}</p>
       </fieldset>
 
@@ -313,12 +317,12 @@ function Settings({ params, onChange }: { params: PlannerParams; onChange: (patc
               selected={params.splitGroups}
               onChange={(splitGroups) => onChange({ splitGroups, groupSizes: {} })}
               label={t.planner.splitGroups}
-              text={(group) => t.tags[group]}
+              text={(group) => tagLabel(group)}
             />
             {params.splitGroups.map((group) => (
               <StepperRow
                 key={group}
-                label={t.planner.groupSize(t.tags[group])}
+                label={t.planner.groupSize(tagLabel(group))}
                 value={sizes.get(group) ?? 1}
                 min={1}
                 max={99}

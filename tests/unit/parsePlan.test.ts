@@ -46,14 +46,16 @@ it('ignores empty text and survives nonsense', () => {
 });
 
 it('reads back what "copy as text" writes, including split training', () => {
-  for (const t of [de, en])
+  for (const t of [de, en]) {
+    const label = (tag: string) => (tag === 'beater' ? 'Beater & Co. (neu)' : (t.tags as Record<string, string>)[tag]!);
     for (let seed = 1; seed <= 8; seed++) {
       const params = { ...DEFAULT_PARAMS, split: true, participants: 24, splitGroups: ['chaser' as const, 'beater' as const, 'beginner' as const] };
       const result = generatePlan(params, richPool(), seeded(seed));
       if (!result.ok) throw new Error(result.error);
-      const text = planToText(result.plan, '18:30', t);
-      const parsed = parse(text, richPool());
-      expect(planToText(parsed.plan, parsed.startTime, t)).toBe(text);
+      const text = planToText(result.plan, '18:30', t, label);
+      const parsed = parsePlan(text, richPool(), training, label)!;
+      expect(planToText(parsed.plan, parsed.startTime, t, label)).toBe(text);
       expect(parsed.plan.blocks.map(blockMinutes)).toEqual(result.plan.blocks.map(blockMinutes));
     }
+  }
 });

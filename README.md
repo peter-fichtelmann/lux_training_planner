@@ -63,6 +63,7 @@ npm test
   exercises that match the focus are exempt.
 - If there are too few cards, it first stretches durations, then repeats an exercise, then allows a
   drop in complexity. Each compromise is shown on the block.
+- Trainers can add, rename and remove tags. Tags the planner needs can only be renamed.
 - Cards tagged warm-up, agility ladder, relay, game or finisher have their own blocks. They appear
   in the main part only if their tag is in focus.
 - Materials are the highest number needed at any one time. Parallel groups are added together.

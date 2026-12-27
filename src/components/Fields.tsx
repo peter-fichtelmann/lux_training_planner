@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { Tag } from '../../shared/constants.ts';
 import { useI18n } from '../i18n/index.tsx';
+import { useData } from '../lib/data.tsx';
 import { IconButton } from './Icon.tsx';
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -114,12 +115,13 @@ export function Chips<T extends string>({
 }
 
 export function TagList({ tags }: { tags: readonly Tag[] }) {
-  const { t } = useI18n();
+  const { tags: available, tagLabel } = useData();
   return (
     <span className="tag-list">
-      {tags.map((tag) => (
+      {/* Old plans can still contain tags that were removed since. */}
+      {tags.filter((tag) => available.includes(tag)).map((tag) => (
         <span key={tag} className="tag">
-          {t.tags[tag]}
+          {tagLabel(tag)}
         </span>
       ))}
     </span>

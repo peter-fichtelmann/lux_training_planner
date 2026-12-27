@@ -11,8 +11,7 @@
     {
       "binding": "DB",
       "database_name": "lux-training",
-      // Replaced with the real ID once the database has been created (see README).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f9af7dd7-a032-43cc-bcca-f238bb1a2e79",
       "migrations_dir": "migrations"
     }
   ],

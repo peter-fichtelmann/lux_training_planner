@@ -222,6 +222,18 @@ it('fills the throwing warm-up only with cards made for it', () => {
   expect(gap.emptyReason).toBe('no_cards');
 });
 
+it('raises the complexity of the main part in steps of two exercises', () => {
+  const mainLevels = (pool: Exercise[], patch: Partial<PlannerParams> = {}) =>
+    SEEDS.map((seed) => plan(patch, seed, pool).blocks.filter((b) => b.kind === 'main').map((b) => b.item!.card!.complexity).join(''));
+  for (const levels of mainLevels(richPool())) {
+    expect(levels).toMatch(/(.)\1/);
+    expect(levels).not.toMatch(/(.)\1\1/);
+  }
+  // Without a choice the level simply stays the same instead of leaving gaps.
+  const flat = richPool().map((e) => (e.tags.includes('game') ? e : { ...e, complexity: 1 }));
+  for (const levels of mainLevels(flat)) expect(levels).toMatch(/^1+$/);
+});
+
 describe('seekers', () => {
   const pair = (patch: Partial<Exercise>, tags: Tag[] = ['seeker', 'beater']) => card('pair', tags, { minutesMax: 30, ...patch });
   const none = { warmupMinutes: 0, agilityMinutes: 0, relayMinutes: 0, throwingMinutes: 0, gameEarlyMinutes: 0, gameEndMinutes: 0, finisherMinutes: 0, feedbackMinutes: 0, split: true, splitMinutes: 10, endTime: '18:40' };

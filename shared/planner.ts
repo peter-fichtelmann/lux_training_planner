@@ -513,9 +513,27 @@ export function generatePlan(
   return { ok: true, plan: best[Math.floor(rng() * best.length)]!.plan };
 }
 
-/** How well a plan meets the soft wishes: focus, average intensity, calm complexity curve. */
+/**
+ * Rewards a main part that stays on a level for two exercises and then moves on (2, 2, 3, 3, 4):
+ * at least one pair, but no level for more than two exercises in a row.
+ */
+function complexitySteps(plan: Plan): number {
+  const runs: number[] = [];
+  let previous: number | null = null;
+  for (const block of plan.blocks) {
+    const level = block.kind === 'main' ? block.item?.card?.complexity : undefined;
+    if (level === undefined) continue;
+    if (level === previous) runs[runs.length - 1]! += 1;
+    else runs.push(1);
+    previous = level;
+  }
+  const tooLong = runs.reduce((total, run) => total + Math.max(0, run - 2), 0);
+  return (runs.some((run) => run >= 2) ? 1.5 : 0) - 1.5 * tooLong;
+}
+
+/** How well a plan meets the soft wishes: focus, average intensity, complexity in steps. */
 function score(plan: Plan, params: PlannerParams): number {
-  let total = 0;
+  let total = complexitySteps(plan);
   if (params.focus.length > 0) {
     let matching = 0;
     let minutes = 0;

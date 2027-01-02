@@ -18,6 +18,29 @@ export const de = {
     loggedInAs: (name: string) => `Angemeldet als ${name}`,
   },
 
+  tutorial: {
+    button: 'Tutorial',
+    progress: (step: number, total: number) => `Schritt ${step} von ${total}`,
+    skip: 'Überspringen',
+    back: 'Zurück',
+    next: 'Weiter',
+    start: 'Los geht’s',
+    done: 'Fertig',
+    steps: {
+      welcome: { title: 'Willkommen!', text: 'Hier plant ihr gemeinsam eure Trainings. Die kurze Tour zeigt dir die drei Bereiche Kalender, Planer und Übungen.' },
+      calendar: { title: 'Kalender', text: 'Alle Trainings auf einen Blick. Ausgefüllt heißt geplant, gestrichelt heißt: Der Plan fehlt noch. Tippe auf ein Training, um es zu öffnen.' },
+      series: { title: 'Feste Trainingszeiten', text: 'Lege hier Zeiten an, die sich wiederholen, z. B. jeden Donnerstag. Sie erscheinen dann von selbst im Kalender.' },
+      training: { title: 'Einzelnes Training', text: 'Für alles außer der Reihe. Den Plan kannst du selbst schreiben, als Text einfügen oder dir vom Planer vorschlagen lassen.' },
+      settings: { title: 'Planer', text: 'Hier stellst du ein, was du brauchst: Teilnehmende, Zeiten, Fokus, ausgeschlossene Tags, Dauer der Blöcke, Split-Training und Intensität.' },
+      generate: { title: 'Plan würfeln', text: 'Erstellt aus euren Übungen einen passenden Vorschlag. Gefällt er dir nicht, würfle einfach noch einmal.' },
+      result: { title: 'Plan anpassen', text: 'Hier erscheint der Plan. Mit dem Schloss fixierst du eine Übung, mit dem Würfel tauschst du sie aus. Tippe auf eine Übung, um Dauer oder Reihenfolge zu ändern. Zum Schluss speicherst du den Plan im Kalender.' },
+      cards: { title: 'Übungen', text: 'Jede Übung ist eine Karte mit Intensität, taktischer Komplexität, Teilnehmerzahl, Dauer, Material und Tags. Tippe darauf, um sie zu bearbeiten.' },
+      newExercise: { title: 'Neue Übung', text: 'Lege eigene Übungen an. Je mehr Karten es gibt, desto abwechslungsreicher werden die Vorschläge des Planers.' },
+      filters: { title: 'Suchen und filtern', text: 'Finde Übungen nach Name oder Tags. Unter „Mehr Filter“ geht es auch nach Teilnehmerzahl, Intensität, Material und mehr.' },
+      end: { title: 'Das war’s!', text: 'Über diesen Knopf kannst du das Tutorial jederzeit noch einmal starten. Viel Spaß beim Planen!' },
+    },
+  },
+
   errors: {
     wrong_password: 'Das Passwort stimmt nicht.',
     too_many_attempts: 'Zu viele Versuche. Bitte in 15 Minuten noch einmal probieren.',

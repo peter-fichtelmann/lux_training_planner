@@ -17,6 +17,29 @@ export const en: Messages = {
     loggedInAs: (name) => `Logged in as ${name}`,
   },
 
+  tutorial: {
+    button: 'Tutorial',
+    progress: (step, total) => `Step ${step} of ${total}`,
+    skip: 'Skip',
+    back: 'Back',
+    next: 'Next',
+    start: 'Let’s go',
+    done: 'Done',
+    steps: {
+      welcome: { title: 'Welcome!', text: 'This is where you plan your trainings together. This short tour shows you the three areas: calendar, planner and exercises.' },
+      calendar: { title: 'Calendar', text: 'All trainings at a glance. Filled means planned, dashed means the plan is still missing. Tap a training to open it.' },
+      series: { title: 'Regular training times', text: 'Add times that repeat here, e.g. every Thursday. They then appear in the calendar by themselves.' },
+      training: { title: 'Single training', text: 'For anything outside the regular times. You can write the plan yourself, paste it as text or let the planner suggest one.' },
+      settings: { title: 'Planner', text: 'Set what you need here: participants, times, focus, excluded tags, block lengths, split training and intensity.' },
+      generate: { title: 'Roll a plan', text: 'Creates a suitable suggestion from your exercises. If you don’t like it, just roll again.' },
+      result: { title: 'Adjust the plan', text: 'The plan appears here. The lock keeps an exercise, the dice swaps it. Tap an exercise to change its length or position. When you’re happy, save the plan to the calendar.' },
+      cards: { title: 'Exercises', text: 'Every exercise is a card with intensity, tactical complexity, participants, duration, materials and tags. Tap it to edit it.' },
+      newExercise: { title: 'New exercise', text: 'Add your own exercises. The more cards there are, the more varied the planner’s suggestions become.' },
+      filters: { title: 'Search and filter', text: 'Find exercises by name or tags. “More filters” also covers participants, intensity, materials and more.' },
+      end: { title: 'That’s it!', text: 'You can start the tutorial again at any time with this button. Have fun planning!' },
+    },
+  },
+
   errors: {
     wrong_password: 'That password is not correct.',
     too_many_attempts: 'Too many attempts. Please try again in 15 minutes.',

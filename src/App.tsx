@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { Icon } from './components/Icon.tsx';
+import { Tutorial } from './components/Tutorial.tsx';
 import { useI18n } from './i18n/index.tsx';
 import { api, ApiFailure, errorText, setSessionLostHandler } from './lib/api.ts';
 import { DataProvider } from './lib/data.tsx';
+import { readStored, writeStored } from './lib/storage.ts';
 import { LoginPage } from './pages/LoginPage.tsx';
 
 type Session = { state: 'loading' } | { state: 'out' } | { state: 'in'; name: string } | { state: 'failed'; error: unknown };
@@ -20,6 +22,13 @@ export function LanguageSwitch() {
 export function App() {
   const { t } = useI18n();
   const [session, setSession] = useState<Session>({ state: 'loading' });
+
+  // Opens by itself once per browser, afterwards only through the button.
+  const [tutorial, setTutorial] = useState(() => readStored('tutorial') !== true);
+  const closeTutorial = useCallback(() => {
+    writeStored('tutorial', true);
+    setTutorial(false);
+  }, []);
 
   const check = useCallback(() => {
     setSession({ state: 'loading' });
@@ -70,6 +79,9 @@ export function App() {
           </NavLink>
         </nav>
         <div className="app-account">
+          <button type="button" className="tutorial-button" data-tour="tutorial" aria-label={t.tutorial.button} title={t.tutorial.button} onClick={() => setTutorial(true)}>
+            <Icon name="help" /> <span>{t.tutorial.button}</span>
+          </button>
           <LanguageSwitch />
           <button
             type="button"
@@ -84,6 +96,7 @@ export function App() {
       <main>
         <Outlet />
       </main>
+      {tutorial && <Tutorial onClose={closeTutorial} />}
     </DataProvider>
   );
 }

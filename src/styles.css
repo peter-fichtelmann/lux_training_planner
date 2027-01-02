@@ -1250,3 +1250,83 @@ input.number {
     flex-wrap: wrap;
   }
 }
+
+/* Tutorial ---------------------------------------------------------------- */
+
+.tutorial-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .tutorial-button span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.tour::backdrop {
+  background: none;
+}
+.tour-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 15 11 / 62%);
+}
+.tour-spot {
+  position: absolute;
+  border-radius: 12px;
+  /* The huge shadow dims everything except the highlighted feature. */
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 200vmax rgb(8 15 11 / 62%);
+  transition: all 0.2s;
+}
+.tour-card {
+  position: absolute;
+  display: grid;
+  gap: 0.5rem;
+  width: min(100% - 2rem, 24rem);
+  max-height: calc(100% - 2rem);
+  padding: 1rem 1.1rem;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 35%);
+}
+.tour-card h2:focus {
+  outline: none;
+}
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+.tour-actions .text-button {
+  margin-right: auto;
+  padding-left: 0;
+}

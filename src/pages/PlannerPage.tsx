@@ -184,7 +184,7 @@ function Planner({ target, initial }: { target: LoadedTraining | null; initial: 
               {error}
             </p>
           )}
-          <button type="button" className="button button-primary button-large" onClick={generate}>
+          <button type="button" className="button button-primary button-large" data-tour="generate" onClick={generate}>
             <Icon name="dice" /> {plan ? t.planner.regenerate : t.planner.generate}
           </button>
           {plan && <p className="hint">{t.planner.regenerateHint}</p>}

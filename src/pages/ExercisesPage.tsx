@@ -46,7 +46,7 @@ export function ExercisesPage() {
           <button type="button" className="button" onClick={() => setShowPool(true)}>
             {t.materials.manage}
           </button>
-          <button type="button" className="button button-primary" onClick={() => setEditing('new')}>
+          <button type="button" className="button button-primary" data-tour="new-exercise" onClick={() => setEditing('new')}>
             <Icon name="plus" /> {t.exercise.new}
           </button>
         </div>

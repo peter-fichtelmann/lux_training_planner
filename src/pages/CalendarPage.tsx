@@ -64,10 +64,10 @@ export function CalendarPage() {
       <div className="page-title">
         <h1>{t.nav.calendar}</h1>
         <div className="button-row">
-          <button type="button" className="button" onClick={() => setShowSeries(true)}>
+          <button type="button" className="button" data-tour="series" onClick={() => setShowSeries(true)}>
             <Icon name="repeat" /> {t.calendar.series}
           </button>
-          <Link className="button button-primary" to="/training/neu">
+          <Link className="button button-primary" data-tour="training" to="/training/neu">
             <Icon name="plus" /> {t.calendar.newTraining}
           </Link>
         </div>

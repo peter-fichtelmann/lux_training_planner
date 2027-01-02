@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { SPLIT_GROUPS } from '../../shared/constants.ts';
+import { SPLIT_GROUPS, toggleGroups } from '../../shared/constants.ts';
 import { generatePlan, groupSizes, mainMinutes } from '../../shared/planner.ts';
 import { calendarEntries, type CalendarEntry } from '../../shared/recurrence.ts';
 import type { Plan, PlannerParams } from '../../shared/schemas.ts';
@@ -16,10 +16,20 @@ import { entryToInput, loadTraining, saveTraining, type LoadedTraining } from '.
 import { formatDate, formatDay } from '../lib/format.ts';
 import { readStored, writeStored } from '../lib/storage.ts';
 
-const DRAFT = 'planner.v2';
+const DRAFT = 'planner.v3';
 interface Draft {
   params: PlannerParams;
   plan: Plan | null;
+}
+
+function readDraft(): Draft | null {
+  const draft = readStored(DRAFT) as Draft | null;
+  if (draft) return draft;
+  // Drafts from before seekers were excluded by default: keep everything but that setting.
+  const old = readStored('planner.v2') as Draft | null;
+  if (!old) return null;
+  const { exclude: _exclude, ...params } = old.params;
+  return { ...old, params };
 }
 
 /** Planner, either free or for one training (`?fuer=<key>`). */
@@ -46,7 +56,7 @@ export function PlannerPage() {
   }, [key]);
 
   if (!key) {
-    const draft = readStored(DRAFT) as Draft | null;
+    const draft = readDraft();
     return (
       <Planner
         key="free"
@@ -334,7 +344,7 @@ function Settings({ params, onChange }: { params: PlannerParams; onChange: (patc
             <Chips
               options={SPLIT_GROUPS}
               selected={params.splitGroups}
-              onChange={(splitGroups) => onChange({ splitGroups, groupSizes: {} })}
+              onChange={(next) => onChange({ splitGroups: toggleGroups(params.splitGroups, next), groupSizes: {} })}
               label={t.planner.splitGroups}
               text={(group) => tagLabel(group)}
             />

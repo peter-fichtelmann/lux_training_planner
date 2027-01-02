@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { BlockKind, SplitGroup, Tag } from '../../shared/constants.ts';
+import { GROUP_TAGS, type BlockKind, type SplitGroup, type Tag } from '../../shared/constants.ts';
 import { materialLabel, planMaterials } from '../../shared/materials.ts';
 import {
   averageIntensity,
@@ -159,7 +159,7 @@ export function PlanEditor({
     setPicking(null);
   };
 
-  const rowProps = (slot: Slot, slotStart: number, index: number, length: number, tag?: Tag) => ({
+  const rowProps = (slot: Slot, slotStart: number, index: number, length: number, tags: readonly Tag[]) => ({
     slot,
     start: slotStart,
     warnings: warnings.get(slot.id) ?? [],
@@ -171,7 +171,7 @@ export function PlanEditor({
     onPatch: (patch: Partial<Slot>) => onChange(replaceSlot(plan, slot.id, patch)),
     onMove: (direction: 1 | -1) => onChange(move(plan, slot.id, direction)),
     onRemove: () => onChange(remove(plan, slot.id)),
-    onReplace: () => setPicking({ mode: 'replace', slotId: slot.id, tags: tag ? [tag] : [] }),
+    onReplace: () => setPicking({ mode: 'replace', slotId: slot.id, tags: [...tags] }),
     onInsert: () => setPicking({ mode: 'insert', after: slot.id, tags: [] }),
     onReroll: () => {
       const next = rerollSlot(plan, slot.id, exercises, defaults);
@@ -250,7 +250,7 @@ export function PlanEditor({
             return (
               <SlotRow
                 key={block.id}
-                {...rowProps(block, blockStart, index, plan.blocks.length, KIND_TAGS[block.kind])}
+                {...rowProps(block, blockStart, index, plan.blocks.length, [KIND_TAGS[block.kind] ?? []].flat())}
                 kind={block.kind}
               />
             );
@@ -274,7 +274,7 @@ export function PlanEditor({
                 })
               }
               renderSlot={(track, slot, slotStart, at) => (
-                <SlotRow key={slot.id} {...rowProps(slot, slotStart, at, track.slots.length, track.group)} kind="split" />
+                <SlotRow key={slot.id} {...rowProps(slot, slotStart, at, track.slots.length, GROUP_TAGS[track.group])} kind="split" />
               )}
             />
           );

@@ -17,8 +17,25 @@ export const REQUIRED_TAGS: readonly Tag[] = [
   'finisher',
 ];
 
-export const SPLIT_GROUPS = ['chaser', 'beater', 'seeker', 'beginner'] as const;
+export const SPLIT_GROUPS = ['chaser', 'beater', 'seeker', 'seeker_beater', 'beginner'] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];
+
+/** Tags an exercise needs for a group. Seekers and beaters can also train together. */
+export const GROUP_TAGS: Record<SplitGroup, readonly Tag[]> = {
+  chaser: ['chaser'],
+  beater: ['beater'],
+  seeker: ['seeker'],
+  seeker_beater: ['seeker', 'beater'],
+  beginner: ['beginner'],
+};
+
+/** The chosen groups after a click; nobody can be in the combined group and in a separate one. */
+export function toggleGroups(previous: SplitGroup[], next: SplitGroup[]): SplitGroup[] {
+  const added = next.find((group) => !previous.includes(group));
+  if (added === 'seeker_beater') return next.filter((g) => g !== 'seeker' && g !== 'beater');
+  if (added === 'seeker' || added === 'beater') return next.filter((g) => g !== 'seeker_beater');
+  return next;
+}
 
 export const BLOCK_KINDS = [
   'warmup',
@@ -39,7 +56,7 @@ export const DEFAULT_PARAMS: PlannerParams = {
   startTime: '18:30',
   endTime: '20:30',
   focus: [],
-  exclude: [],
+  exclude: ['seeker'],
   split: false,
   splitGroups: ['chaser', 'beater'],
   splitMinutes: 30,

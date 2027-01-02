@@ -47,7 +47,7 @@ it('ignores empty text and survives nonsense', () => {
 
 it('reads back what "copy as text" writes, including split training', () => {
   for (const t of [de, en]) {
-    const label = (tag: string) => (tag === 'beater' ? 'Beater & Co. (neu)' : (t.tags as Record<string, string>)[tag]!);
+    const label = (tag: string) => (tag === 'beater' ? 'Beater & Co. (neu)' : (t.tags as Record<string, string>)[tag] ?? tag);
     for (let seed = 1; seed <= 8; seed++) {
       const params = { ...DEFAULT_PARAMS, split: true, participants: 24, splitGroups: ['chaser' as const, 'beater' as const, 'beginner' as const] };
       const result = generatePlan(params, richPool(), seeded(seed));

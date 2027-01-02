@@ -1004,6 +1004,9 @@ input.number {
 .track[data-group='seeker'] {
   --band: #f2c81b;
 }
+.track[data-group='seeker_beater'] header {
+  border-image: linear-gradient(90deg, #f2c81b 50%, var(--band-beater) 50%) 7 0 0 0;
+}
 .track[data-group='beginner'] {
   --band: #3b82c4;
 }

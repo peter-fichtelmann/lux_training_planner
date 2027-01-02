@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCK_KINDS, DEFAULT_PARAMS, type Tag } from '../../shared/constants.ts';
+import { BLOCK_KINDS, DEFAULT_PARAMS, toggleGroups, type Tag } from '../../shared/constants.ts';
 import { averageIntensity, blockMinutes, checkPlan, placeSlots, planMinutes, toItem } from '../../shared/plan.ts';
 import { generatePlan, groupSizes, mainMinutes, lockSlots, rerollSlot, replaceSlot } from '../../shared/planner.ts';
 import { planSchema, type Exercise, type Plan, type PlannerParams } from '../../shared/schemas.ts';
@@ -107,7 +107,7 @@ describe('selection', () => {
 
   it('prefers focus tags', () => {
     const share = (focus: Tag[]) => {
-      const main = SEEDS.flatMap((seed) => plan({ focus }, seed).blocks.filter((b) => b.kind === 'main'));
+      const main = SEEDS.flatMap((seed) => plan({ focus, exclude: [] }, seed).blocks.filter((b) => b.kind === 'main'));
       return main.filter((b) => b.item!.card!.tags.includes('seeker')).length / main.length;
     };
     expect(share(['seeker'])).toBeGreaterThan(0.8);
@@ -204,6 +204,37 @@ it('locks many slots at once; a new roll then changes nothing', () => {
   const next = plan({ split: true }, 99, richPool(), locked);
   expect(placeSlots(next).map((s) => [s.slot.id, s.start])).toEqual(placeSlots(first).map((s) => [s.slot.id, s.start]));
   expect(placeSlots(lockSlots(locked, [first.blocks[0]!.id], false)).filter((s) => !s.slot.locked)).toHaveLength(1);
+});
+
+describe('seekers', () => {
+  const pair = (patch: Partial<Exercise>, tags: Tag[] = ['seeker', 'beater']) => card('pair', tags, { minutesMax: 30, ...patch });
+  const none = { warmupMinutes: 0, agilityMinutes: 0, relayMinutes: 0, throwingMinutes: 0, gameEarlyMinutes: 0, gameEndMinutes: 0, finisherMinutes: 0, feedbackMinutes: 0, split: true, splitMinutes: 10, endTime: '18:40' };
+  const first = (cards: Exercise[]) =>
+    plan({ ...none, splitGroups: ['seeker_beater'] }, 1, cards).blocks[0]!.tracks![0]!.slots[0]!;
+
+  it('are excluded by default, but not from their own split group', () => {
+    for (const seed of SEEDS) {
+      const p = plan({ split: true, splitGroups: ['chaser', 'seeker'] }, seed);
+      for (const { slot, kind, track } of placeSlots(p)) {
+        const isSeeker = slot.item?.card?.tags.includes('seeker') ?? false;
+        expect(isSeeker).toBe(kind === 'split' && track === 1);
+      }
+    }
+  });
+
+  it('train together with beaters on cards that have both tags', () => {
+    expect(first([pair({})]).item!.name).toBe('pair');
+    expect(first([pair({ optionalTags: ['seeker'] }, ['beater'])]).item!.name).toBe('pair');
+    expect(first([pair({}, ['beater'])]).emptyReason).toBe('no_cards');
+    expect(first([pair({}, ['beater', 'seeker', 'chaser'])]).emptyReason).toBe('other_group');
+    expect([...groupSizes({ participants: 14, splitGroups: ['chaser', 'seeker_beater'], groupSizes: {} })]).toEqual([['chaser', 8], ['seeker_beater', 6]]);
+  });
+
+  it('cannot be chosen twice', () => {
+    expect(toggleGroups(['chaser', 'beater'], ['chaser', 'beater', 'seeker_beater'])).toEqual(['chaser', 'seeker_beater']);
+    expect(toggleGroups(['chaser', 'seeker_beater'], ['chaser', 'seeker', 'seeker_beater'])).toEqual(['chaser', 'seeker']);
+    expect(toggleGroups(['chaser', 'seeker_beater'], ['chaser'])).toEqual(['chaser']);
+  });
 });
 
 describe('real quadball as the last game', () => {

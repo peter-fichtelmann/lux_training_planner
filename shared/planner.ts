@@ -1,4 +1,4 @@
-import type { BlockKind, SplitGroup, Tag } from './constants.ts';
+import { GROUP_TAGS, type BlockKind, type SplitGroup, type Tag } from './constants.ts';
 import {
   averageIntensity,
   checkPlan,
@@ -35,10 +35,16 @@ const KIND_TAG: Partial<Record<BlockKind, Tag>> = {
 const LIMITED_KINDS: BlockKind[] = ['game_early', 'split', 'main', 'game_end'];
 
 /** Positions train separately in a split; beginners can come from any position. */
-const POSITIONS: SplitGroup[] = ['chaser', 'beater', 'seeker'];
+const POSITIONS: Tag[] = ['chaser', 'beater', 'seeker'];
 
 /** Rough share of each position on the pitch (chaser includes the keeper). */
-const GROUP_WEIGHT: Record<SplitGroup, number> = { chaser: 4, beater: 2, seeker: 1, beginner: 2 };
+const GROUP_WEIGHT: Record<SplitGroup, number> = {
+  chaser: 4,
+  beater: 2,
+  seeker: 1,
+  seeker_beater: 3,
+  beginner: 2,
+};
 
 /** Relaxation levels in the order they are tried, with their penalty. */
 const STRICT = 0;
@@ -108,23 +114,28 @@ function poolFor(
   params: PlannerParams,
   exercises: Exercise[],
 ): Pool {
-  const tag = group ?? KIND_TAG[kind];
+  const own = group ? GROUP_TAGS[group] : [];
+  const needed = group ? own : [KIND_TAG[kind] ?? []].flat();
   const tagged = exercises.filter((e) => {
     if (kind === 'main' || kind === 'split' || kind === 'throwing') {
-      const own = ROLE_TAGS.filter((role) => e.tags.includes(role));
-      if (own.length > 0 && !(kind !== 'throwing' && own.some((role) => params.focus.includes(role))))
+      const roles = ROLE_TAGS.filter((role) => e.tags.includes(role));
+      if (roles.length > 0 && !(kind !== 'throwing' && roles.some((role) => params.focus.includes(role))))
         return false;
     }
-    return tag === undefined || possibleTags(e).includes(tag);
+    return needed.every((tag) => possibleTags(e).includes(tag));
   });
   if (tagged.length === 0) return { cards: [], reason: 'no_cards' };
 
   // A card that always involves another position does not work for one position alone.
-  const others = group && POSITIONS.includes(group) ? POSITIONS.filter((p) => p !== group) : [];
+  const others = own.some((tag) => POSITIONS.includes(tag))
+    ? POSITIONS.filter((position) => !own.includes(position))
+    : [];
   const separate = tagged.filter((e) => !others.some((position) => e.tags.includes(position)));
   if (separate.length === 0) return { cards: [], reason: 'other_group' };
 
-  const allowed = separate.filter((e) => !e.tags.some((t) => params.exclude?.includes(t)));
+  // Choosing a group for the split outweighs excluding its tag.
+  const excluded = (params.exclude ?? []).filter((tag) => !own.includes(tag));
+  const allowed = separate.filter((e) => !e.tags.some((tag) => excluded.includes(tag)));
   if (allowed.length === 0) return { cards: [], reason: 'excluded' };
 
   const fitting = allowed.filter((e) => allowsPlayers(e, players));

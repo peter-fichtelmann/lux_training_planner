@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEFAULT_PARAMS, type Tag } from '../../shared/constants.ts';
+import { DEFAULT_PARAMS, GROUP_TAGS, type Tag } from '../../shared/constants.ts';
 import type { Exercise, PlannerParams, Series, TagEntry } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { api, errorText } from './api.ts';
@@ -83,8 +83,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (!data) return null;
       const { tagEntries, ...rest } = data;
       const labels = new Map(tagEntries.map(({ key, label }) => [key, label]));
-      const tagLabel = (tag: Tag) =>
+      const single = (tag: Tag) =>
         labels.get(tag) ?? (t.tags as Record<string, string>)[tag] ?? tag;
+      const tagLabel = (tag: Tag) =>
+        tag === 'seeker_beater' ? GROUP_TAGS.seeker_beater.map(single).join(' + ') : single(tag);
       return { ...rest, tags: tagEntries.map(({ key }) => key), tagLabel, reload, notify, notifyError };
     },
     [data, t, reload, notify, notifyError],

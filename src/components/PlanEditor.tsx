@@ -33,7 +33,7 @@ const KIND_TAGS: Partial<Record<BlockKind, Tag>> = {
   warmup: 'warmup',
   agility: 'agility_ladder',
   relay: 'relay',
-  throwing: 'throwing',
+  throwing: 'throwing_warmup',
   game_early: 'game',
   game_end: 'game',
   finisher: 'finisher',

@@ -68,7 +68,7 @@ describe.each(SETTINGS)('generated plan: %s', (_, patch) => {
 
   it('never violates tags, head count or intensity limits', () => {
     const tagOf: Record<string, Tag> = {
-      warmup: 'warmup', agility: 'agility_ladder', relay: 'relay', throwing: 'throwing',
+      warmup: 'warmup', agility: 'agility_ladder', relay: 'relay', throwing: 'throwing_warmup',
       game_early: 'game', game_end: 'game', finisher: 'finisher',
     };
     for (const p of plans) {
@@ -204,6 +204,22 @@ it('locks many slots at once; a new roll then changes nothing', () => {
   const next = plan({ split: true }, 99, richPool(), locked);
   expect(placeSlots(next).map((s) => [s.slot.id, s.start])).toEqual(placeSlots(first).map((s) => [s.slot.id, s.start]));
   expect(placeSlots(lockSlots(locked, [first.blocks[0]!.id], false)).filter((s) => !s.slot.locked)).toHaveLength(1);
+});
+
+it('fills the throwing warm-up only with cards made for it', () => {
+  const passing = Array.from({ length: 5 }, (_, i) => card(`pass${i}`, ['throwing', 'chaser'], { complexity: 1 }));
+  const both = card('hoops', ['throwing', 'chaser'], { optionalTags: ['throwing_warmup'], complexity: 1 });
+  const used = { warmup: new Set<string>(), main: new Set<string>() };
+  for (let seed = 0; seed < 40; seed++)
+    for (const b of plan({}, seed, [...richPool(), ...passing, both]).blocks) {
+      if (b.kind === 'throwing') used.warmup.add(b.item!.name);
+      if (b.kind === 'main') used.main.add(b.item!.name);
+    }
+  expect([...used.warmup].filter((n) => n.startsWith('pass'))).toEqual([]);
+  expect([...used.main].filter((n) => n.startsWith('throw'))).toEqual([]);
+  expect([used.warmup.has('hoops'), used.main.has('hoops')]).toEqual([true, true]);
+  const gap = plan({}, 1, passing).blocks.find((b) => b.kind === 'throwing')!;
+  expect(gap.emptyReason).toBe('no_cards');
 });
 
 describe('seekers', () => {

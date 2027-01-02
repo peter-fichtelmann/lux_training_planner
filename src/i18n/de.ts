@@ -54,6 +54,7 @@ export const de = {
     seeker: 'Seeker',
     beginner: 'Anfänger',
     throwing: 'Werfen',
+    throwing_warmup: 'Einwerfen',
     longshots: 'Longshots',
     physical: 'Körperlich',
     body_contact_with_ground: 'Bodenkontakt',

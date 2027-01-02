@@ -44,7 +44,7 @@ export function richPool(): Exercise[] {
   add('warmup', 3, ['warmup'], () => ({ complexity: 1, minutesMin: 10, minutesMax: 20 }));
   add('agility', 3, ['agility_ladder'], () => ({ complexity: 1, minutesMax: 10 }));
   add('relay', 3, ['relay'], () => ({ complexity: 1, intensityMin: 4, intensityMax: 5 }));
-  add('throw', 4, ['throwing'], (i) => ({ complexity: 1 + (i % 2) }));
+  add('throw', 4, ['throwing', 'throwing_warmup'], (i) => ({ complexity: 1 + (i % 2) }));
   add('game', 4, ['game'], () => ({ complexity: 5, intensityMin: 4, intensityMax: 5, minutesMax: 20 }));
   add('finisher', 3, ['finisher'], () => ({ complexity: 1, intensityMin: 5, intensityMax: 5 }));
   const varied = (i: number) => ({

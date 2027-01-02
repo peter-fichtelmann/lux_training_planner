@@ -53,6 +53,7 @@ export const en: Messages = {
     seeker: 'Seeker',
     beginner: 'Beginner',
     throwing: 'Throwing',
+    throwing_warmup: 'Throwing warm-up',
     longshots: 'Longshots',
     physical: 'Physical',
     body_contact_with_ground: 'Ground contact',

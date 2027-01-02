@@ -22,12 +22,19 @@ const ATTEMPTS = 400;
 const SHORTLIST = 12;
 
 /** Cards with these tags have their own block and stay out of the main part unless they are in focus. */
-const ROLE_TAGS: Tag[] = ['warmup', 'agility_ladder', 'relay', 'game', 'finisher'];
+const ROLE_TAGS: Tag[] = [
+  'warmup',
+  'agility_ladder',
+  'relay',
+  'throwing_warmup',
+  'game',
+  'finisher',
+];
 const KIND_TAG: Partial<Record<BlockKind, Tag>> = {
   warmup: 'warmup',
   agility: 'agility_ladder',
   relay: 'relay',
-  throwing: 'throwing',
+  throwing: 'throwing_warmup',
   game_early: 'game',
   game_end: 'game',
   finisher: 'finisher',
@@ -117,9 +124,9 @@ function poolFor(
   const own = group ? GROUP_TAGS[group] : [];
   const needed = group ? own : [KIND_TAG[kind] ?? []].flat();
   const tagged = exercises.filter((e) => {
-    if (kind === 'main' || kind === 'split' || kind === 'throwing') {
+    if (kind === 'main' || kind === 'split') {
       const roles = ROLE_TAGS.filter((role) => e.tags.includes(role));
-      if (roles.length > 0 && !(kind !== 'throwing' && roles.some((role) => params.focus.includes(role))))
+      if (roles.length > 0 && !roles.some((role) => params.focus.includes(role)))
         return false;
     }
     return needed.every((tag) => possibleTags(e).includes(tag));
@@ -443,7 +450,7 @@ export function generatePlan(
     const top = (slots: Slot[], fallback: number) =>
       Math.max(fallback, ...levels(slots, params.focus));
 
-    const throwing = fill('throwing', time.throwing, { low: 1, high: 2 });
+    const throwing = fill('throwing', time.throwing);
     const start = top(throwing, 1);
     const gameEnd = fill('game_end', time.game_end, { low: start, high: 5 });
     const ceiling = Math.min(5, ...levels(gameEnd, params.focus));

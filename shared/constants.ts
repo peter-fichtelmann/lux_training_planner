@@ -9,7 +9,7 @@ export const REQUIRED_TAGS: readonly Tag[] = [
   'beater',
   'seeker',
   'beginner',
-  'throwing',
+  'throwing_warmup',
   'warmup',
   'agility_ladder',
   'relay',

@@ -210,6 +210,7 @@ describe('materials', () => {
     expect(pool).toEqual(['sticks', 'hoop', 'hoopset', 'volleyball', 'dodgeball', 'flagset', 'cones', 'agility_ladder', 'tackle_pad']);
     const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();
     for (const { materials } of cards) for (const m of materials) expect(pool).toContain(m.name);
+    expect(cards.filter((e) => e.tags.includes('throwing_warmup')).map((e) => e.name)).toEqual(['Einwerfen']);
     expect(cards.find((e) => e.name === 'Spielen (5 vs 5)')!.materials).toEqual([
       { name: 'sticks', qty: 1, perPerson: true },
       { name: 'volleyball', qty: 1, perPerson: false },
@@ -242,7 +243,7 @@ describe('tags', () => {
 
   it('adds, renames and removes a tag, also from cards', async () => {
     const cookie = await login();
-    expect(await list(cookie)).toHaveLength(13);
+    expect(await list(cookie)).toHaveLength(14);
     const added = await call('/tags', { cookie, body: { label: ' Keeper ' } });
     expect(added.status).toBe(201);
     const { key, label } = await added.json<TagEntry>();
@@ -254,7 +255,7 @@ describe('tags', () => {
     const only = await (await call('/exercises', { cookie, body: { ...exercise, tags: [key] } })).json<Exercise>();
 
     expect((await call(`/tags/${key}`, { cookie, method: 'DELETE' })).status).toBe(200);
-    expect(await list(cookie)).toHaveLength(13);
+    expect(await list(cookie)).toHaveLength(14);
     const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();
     expect(cards.find((e) => e.id === card.id)).toMatchObject({ tags: ['chaser'], version: 2 });
     expect(cards.find((e) => e.id === only.id)!.tags).toEqual([]);

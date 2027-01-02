@@ -720,6 +720,23 @@ input.number {
   overflow-wrap: anywhere;
 }
 
+.tag-optional {
+  border: 1px dashed var(--muted);
+  background: none;
+}
+.range select.mode {
+  width: auto;
+}
+.range input.list {
+  flex: 1 1 9rem;
+  width: auto;
+}
+.without {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 /* Planner ----------------------------------------------------------------- */
 
 .planner-settings {

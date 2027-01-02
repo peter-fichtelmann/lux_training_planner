@@ -77,6 +77,7 @@ function Planner({ target, initial }: { target: LoadedTraining | null; initial: 
   const [params, setParams] = useState(() => ({
     ...initial.params,
     focus: initial.params.focus.filter((tag) => tags.includes(tag)),
+    exclude: (initial.params.exclude ?? []).filter((tag) => tags.includes(tag)),
   }));
   const [plan, setPlan] = useState(initial.plan);
   const [showSettings, setShowSettings] = useState(initial.plan === null);
@@ -275,8 +276,20 @@ function Settings({ params, onChange }: { params: PlannerParams; onChange: (patc
 
       <fieldset>
         <legend>{t.planner.focus}</legend>
-        <Chips options={tags} selected={params.focus} onChange={(focus) => onChange({ focus })} label={t.planner.focus} text={tagLabel} />
+        <Chips options={tags} selected={params.focus} onChange={(focus) => onChange({ focus, exclude: params.exclude?.filter((tag) => !focus.includes(tag)) })} label={t.planner.focus} text={tagLabel} />
         <p className="hint">{t.planner.focusHint}</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>{t.planner.exclude}</legend>
+        <Chips
+          options={tags}
+          selected={params.exclude ?? []}
+          onChange={(exclude) => onChange({ exclude, focus: params.focus.filter((tag) => !exclude.includes(tag)) })}
+          label={t.planner.exclude}
+          text={tagLabel}
+        />
+        <p className="hint">{t.planner.excludeHint}</p>
       </fieldset>
 
       <fieldset>

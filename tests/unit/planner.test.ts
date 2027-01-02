@@ -3,6 +3,7 @@ import { BLOCK_KINDS, DEFAULT_PARAMS, type Tag } from '../../shared/constants.ts
 import { averageIntensity, blockMinutes, checkPlan, placeSlots, planMinutes, toItem } from '../../shared/plan.ts';
 import { generatePlan, groupSizes, mainMinutes, rerollSlot, replaceSlot } from '../../shared/planner.ts';
 import { planSchema, type Exercise, type Plan, type PlannerParams } from '../../shared/schemas.ts';
+import { allowsPlayers, parsePlayersList, playersText } from '../../shared/players.ts';
 import { card, richPool, seeded } from './helpers.ts';
 
 const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -134,6 +135,64 @@ describe('selection', () => {
     expect(generatePlan({ ...DEFAULT_PARAMS, endTime: '18:00' }, richPool())).toEqual({
       ok: false, error: 'end_before_start',
     });
+  });
+});
+
+describe('optional and excluded tags', () => {
+  const ids = (p: Plan) => placeSlots(p).map((s) => s.slot.item?.exerciseId);
+
+  it('leaves out cards that always have an excluded tag, but keeps optional ones', () => {
+    const pool = [
+      ...richPool(),
+      card('mayContact', ['chaser'], { optionalTags: ['body_contact_with_ground'], complexity: 3 }),
+    ];
+    let optionalUsed = false;
+    for (const seed of Array.from({ length: 40 }, (_, i) => i)) {
+      const p = plan({ exclude: ['body_contact_with_ground'] }, seed, pool);
+      for (const { slot } of placeSlots(p)) expect(slot.item?.card?.tags ?? []).not.toContain('body_contact_with_ground');
+      optionalUsed ||= ids(p).includes('mayContact');
+    }
+    expect(optionalUsed).toBe(true);
+  });
+
+  it('says so if the exclusion leaves nothing', () => {
+    const p = plan({ exclude: ['game'] }, 1);
+    expect(p.blocks.filter((b) => b.kind.startsWith('game')).map((b) => b.emptyReason)).toEqual(['excluded', 'excluded']);
+  });
+
+  it('uses a card with an optional role tag for the block and for the main part', () => {
+    const flexible = card('flex', ['chaser'], { optionalTags: ['warmup', 'beater'], minutesMax: 60 });
+    const none = { agilityMinutes: 0, relayMinutes: 0, throwingMinutes: 0, gameEarlyMinutes: 0, gameEndMinutes: 0, finisherMinutes: 0, feedbackMinutes: 0 };
+    expect(plan({ ...none, endTime: '18:45' }, 1, [flexible]).blocks[0]).toMatchObject({ kind: 'warmup', item: { exerciseId: 'flex' } });
+    expect(plan({ ...none, warmupMinutes: 0, endTime: '19:00' }, 1, [flexible]).blocks[0]).toMatchObject({ kind: 'main', item: { exerciseId: 'flex' } });
+    const split = plan({ ...none, warmupMinutes: 0, split: true, splitGroups: ['beater'], endTime: '19:00' }, 1, [flexible]);
+    expect(split.blocks[0]!.tracks![0]!.slots[0]!.item!.exerciseId).toBe('flex');
+  });
+});
+
+describe('player counts', () => {
+  it('understands ranges, steps and single numbers', () => {
+    const fits = (patch: Partial<Exercise>) => {
+      const c = card('x', [], { playersMin: 4, playersMax: 14, ...patch });
+      return [Array.from({ length: 20 }, (_, i) => i + 1).filter((n) => allowsPlayers(c, n)).join(), playersText(c)];
+    };
+    expect(fits({})).toEqual(['4,5,6,7,8,9,10,11,12,13,14', '4–14']);
+    expect(fits({ playersStep: 4 })).toEqual(['4,8,12', '4, 8, 12']);
+    expect(fits({ playersStep: 2 })).toEqual(['4,6,8,10,12,14', '4, 6, 8 … 14']);
+    expect(fits({ playersMin: 8, playersMax: 11, playersList: [8, 10, 11] })).toEqual(['8,10,11', '8, 10, 11']);
+    expect(parsePlayersList('11; 8 und 10, 8, 0, 200')).toEqual([8, 10, 11]);
+  });
+
+  it('is respected by the planner and by the plan check', () => {
+    const pool = richPool().concat(card('fours', ['chaser'], { playersMin: 4, playersMax: 24, playersStep: 4 }));
+    const used = (participants: number) =>
+      Array.from({ length: 40 }, (_, i) => plan({ participants, focus: ['chaser'] }, i, pool)).some((p) => names(p).includes('fours'));
+    expect(used(14)).toBe(false);
+    expect(used(16)).toBe(true);
+    const p = plan({ participants: 14 }, 1);
+    const main = p.blocks.find((b) => b.kind === 'main')!;
+    const wrong = replaceSlot(p, main.id, { item: toItem(pool.at(-1)!) });
+    expect(checkPlan(wrong).get(main.id)).toContainEqual({ type: 'players', allowed: '4, 8, 12 … 24', actual: 14 });
   });
 });
 

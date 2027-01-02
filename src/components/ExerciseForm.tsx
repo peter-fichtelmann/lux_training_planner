@@ -8,6 +8,7 @@ import { Dialog } from './Dialog.tsx';
 import { Chips, Field, NumberInput } from './Fields.tsx';
 import { Icon, IconButton } from './Icon.tsx';
 import { NewMaterial } from './MaterialPool.tsx';
+import { PlayersField } from './PlayersField.tsx';
 import { Complexity, Flames } from './Scale.tsx';
 
 const EMPTY: ExerciseInput = {
@@ -35,6 +36,7 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [listMode, setListMode] = useState((exercise?.playersList?.length ?? 0) > 0);
   const patch = (change: Partial<ExerciseInput>) => setForm((current) => ({ ...current, ...change }));
 
   const finish = async (action: () => Promise<unknown>) => {
@@ -57,7 +59,9 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
     if (!form.name.trim()) return setError(t.exercise.nameError);
     if (form.playersMin > form.playersMax || form.minutesMin > form.minutesMax)
       return setError(t.exercise.rangeError);
-    const input = { ...form, tags: form.tags.filter((tag) => tags.includes(tag)), materials: form.materials.filter((m) => m.name.trim()) };
+    if (listMode && !form.playersList?.length) return setError(t.exercise.listError);
+    const known = (list: string[] = []) => list.filter((tag) => tags.includes(tag));
+    const input = { ...form, tags: known(form.tags), optionalTags: known(form.optionalTags), materials: form.materials.filter((m) => m.name.trim()) };
     if (await finish(() => (exercise ? api.exercises.update(exercise, input) : api.exercises.create(input))))
       notify(t.saved);
   };
@@ -83,7 +87,22 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
 
         <div className="field">
           <span className="field-label">{t.exercise.tags}</span>
-          <Chips options={tags} selected={form.tags} onChange={(selected) => patch({ tags: selected })} label={t.exercise.tags} text={tagLabel} />
+          <span className="hint">{t.exercise.tagsAlways}</span>
+          <Chips
+            options={tags}
+            selected={form.tags}
+            onChange={(selected) => patch({ tags: selected, optionalTags: form.optionalTags?.filter((tag) => !selected.includes(tag)) })}
+            label={t.exercise.tagsAlways}
+            text={tagLabel}
+          />
+          <span className="hint">{t.exercise.tagsOptional}</span>
+          <Chips
+            options={tags}
+            selected={form.optionalTags ?? []}
+            onChange={(selected) => patch({ optionalTags: selected, tags: form.tags.filter((tag) => !selected.includes(tag)) })}
+            label={t.exercise.tagsOptional}
+            text={tagLabel}
+          />
         </div>
 
         <div className="field">
@@ -103,15 +122,7 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
           </span>
           <span className="hint">{t.exercise.complexityHint}</span>
         </div>
-        <div className="field">
-          <span className="field-label">{t.exercise.players}</span>
-          <span className="range">
-            <NumberInput label={`${t.exercise.players} ${t.from}`} value={form.playersMin} min={1} max={99} onChange={(playersMin) => patch({ playersMin })} />
-            {t.to}
-            <NumberInput label={`${t.exercise.players} ${t.to}`} value={form.playersMax} min={1} max={99} onChange={(playersMax) => patch({ playersMax })} />
-          </span>
-          <span className="hint">{t.exercise.playersHint}</span>
-        </div>
+        <PlayersField form={form} onChange={patch} onListMode={setListMode} />
         <div className="field">
           <span className="field-label">{t.exercise.time}</span>
           <span className="range">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { REQUIRED_TAGS, type Tag } from '../../shared/constants.ts';
+import { possibleTags } from '../../shared/plan.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { api } from '../lib/api.ts';
 import { useData } from '../lib/data.tsx';
@@ -47,7 +48,7 @@ export function TagPoolDialog({ onClose }: { onClose: () => void }) {
     void run(() => api.tags.rename(key, label === builtIn ? null : label), () => setEditing(null));
   };
   const remove = (key: Tag) => {
-    const uses = exercises.filter((e) => e.tags.includes(key)).length;
+    const uses = exercises.filter((e) => possibleTags(e).includes(key)).length;
     if (window.confirm(t.tagPool.confirmRemove(tagLabel(key), uses)))
       void run(() => api.tags.remove(key), () => {});
   };

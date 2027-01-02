@@ -6,9 +6,11 @@ import {
   newBlock,
   newSlot,
   placeSlots,
+  possibleTags,
   textItem,
   toItem,
 } from './plan.ts';
+import { allowsPlayers } from './players.ts';
 import type { Block, EmptyReason, Exercise, Plan, PlannerParams, Slot, Track } from './schemas.ts';
 import { toMinutes } from './time.ts';
 
@@ -92,7 +94,10 @@ interface Pool {
   reason: EmptyReason;
 }
 
-/** Applies the rules that are never relaxed: tag, head count and intensity limits. */
+/**
+ * Applies the rules that are never relaxed: tag, excluded tags, head count and intensity limits.
+ * An optional tag makes a card available for that tag, but never keeps it out of anything.
+ */
 function poolFor(
   kind: BlockKind,
   group: SplitGroup | null,
@@ -107,11 +112,14 @@ function poolFor(
       if (own.length > 0 && !(kind !== 'throwing' && own.some((role) => params.focus.includes(role))))
         return false;
     }
-    return tag === undefined || e.tags.includes(tag);
+    return tag === undefined || possibleTags(e).includes(tag);
   });
   if (tagged.length === 0) return { cards: [], reason: 'no_cards' };
 
-  const fitting = tagged.filter((e) => players >= e.playersMin && players <= e.playersMax);
+  const allowed = tagged.filter((e) => !e.tags.some((t) => params.exclude?.includes(t)));
+  if (allowed.length === 0) return { cards: [], reason: 'excluded' };
+
+  const fitting = allowed.filter((e) => allowsPlayers(e, players));
   if (fitting.length === 0) return { cards: [], reason: 'players' };
 
   if (!LIMITED_KINDS.includes(kind)) return { cards: fitting, reason: 'too_few' };
@@ -132,10 +140,11 @@ function gridRange(e: Exercise): [number, number] {
   return [nearest, nearest];
 }
 
-const inFocus = (e: { tags: Tag[] }, focus: Tag[]) => e.tags.some((tag) => focus.includes(tag));
+const inFocus = (e: { tags: Tag[]; optionalTags?: Tag[] | undefined }, focus: Tag[]) =>
+  possibleTags(e).some((tag) => focus.includes(tag));
 
 function weightOf(e: Exercise, params: PlannerParams): number {
-  const matches = e.tags.filter((tag) => params.focus.includes(tag)).length;
+  const matches = possibleTags(e).filter((tag) => params.focus.includes(tag)).length;
   const distance =
     params.avgIntensity === null ? 0 : Math.abs(expectedIntensity(e, params) - params.avgIntensity);
   return (1 + 3 * matches) * Math.exp(-0.6 * distance);

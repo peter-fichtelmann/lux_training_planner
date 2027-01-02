@@ -114,7 +114,8 @@ export function Chips<T extends string>({
   );
 }
 
-export function TagList({ tags }: { tags: readonly Tag[] }) {
+export function TagList({ tags, optional = [] }: { tags: readonly Tag[]; optional?: readonly Tag[] | undefined }) {
+  const { t } = useI18n();
   const { tags: available, tagLabel } = useData();
   return (
     <span className="tag-list">
@@ -122,6 +123,11 @@ export function TagList({ tags }: { tags: readonly Tag[] }) {
       {tags.filter((tag) => available.includes(tag)).map((tag) => (
         <span key={tag} className="tag">
           {tagLabel(tag)}
+        </span>
+      ))}
+      {optional.filter((tag) => available.includes(tag)).map((tag) => (
+        <span key={tag} className="tag tag-optional" title={t.exercise.tagsOptional}>
+          {tagLabel(tag)} ({t.exercise.optional})
         </span>
       ))}
     </span>

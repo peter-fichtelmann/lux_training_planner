@@ -135,6 +135,7 @@ export function PlanEditor({
     open: openSlot === slot.id,
     first: index === 0,
     last: index === length - 1,
+    without: (slot.item?.card?.optionalTags ?? []).filter((t) => plan.params?.exclude?.includes(t)).map(tagLabel),
     onToggle: () => setOpenSlot(openSlot === slot.id ? null : slot.id),
     onPatch: (patch: Partial<Slot>) => onChange(replaceSlot(plan, slot.id, patch)),
     onMove: (direction: 1 | -1) => onChange(move(plan, slot.id, direction)),
@@ -351,6 +352,8 @@ interface SlotRowProps {
   kind: BlockKind;
   start: number;
   warnings: SlotWarning[];
+  /** Optional tags that are excluded in this plan. */
+  without: string[];
   open: boolean;
   first: boolean;
   last: boolean;
@@ -363,7 +366,7 @@ interface SlotRowProps {
   onReroll: () => void;
 }
 
-function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: SlotRowProps) {
+function SlotRow({ slot, kind, start, warnings, without, open, first, last, ...on }: SlotRowProps) {
   const { t, lang } = useI18n();
   const { item } = slot;
   const hints = warnings.flatMap((warning) => {
@@ -371,7 +374,7 @@ function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: Slot
       case 'duration':
         return [t.plan.warnings.duration(range(warning.min, warning.max))];
       case 'players':
-        return [t.plan.warnings.players(range(warning.min, warning.max), warning.actual)];
+        return [t.plan.warnings.players(warning.allowed, warning.actual)];
       case 'repeat':
         return [t.plan.warnings.repeat];
       case 'drop':
@@ -398,6 +401,7 @@ function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: Slot
               <Complexity level={item.card.complexity} />
             </span>
           )}
+          {without.length > 0 && <span className="without">{t.plan.without(without.join(', '))}</span>}
           {hints.map((hint) => (
             <span key={hint} className="slot-hint">
               <Icon name="warning" /> {hint}
@@ -427,7 +431,7 @@ function SlotRow({ slot, kind, start, warnings, open, first, last, ...on }: Slot
                 .join(', ')}
             </p>
           )}
-          {item?.card && <TagList tags={item.card.tags} />}
+          {item?.card && <TagList tags={item.card.tags} optional={item.card.optionalTags} />}
           <StepperRow label={t.plan.duration} value={slot.minutes} min={1} max={240} step={5} onChange={(minutes) => on.onPatch({ minutes })} />
           <div className="button-row">
             <button type="button" className="button button-quiet" onClick={on.onReplace}>

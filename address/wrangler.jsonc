@@ -1,0 +1,7 @@
+{
+  // Only provides the address lux-training-planer.pages.dev; the app itself is the Worker.
+  "name": "lux-training-planer",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "public",
+  "services": [{ "binding": "APP", "service": "lux-training-planer" }]
+}

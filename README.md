@@ -57,6 +57,7 @@ npm test
 
 - Order: warm-up → agility ladder → relay → throwing → game → split training → main part → game →
   finisher → feedback. Blocks with 0 minutes are left out.
+- Tags on a card apply always or optionally. An excluded tag only removes cards that always have it.
 - Tag, number of people and intensity limits are never violated. If nothing fits, the block stays
   empty and says why.
 - Tactical complexity never drops from the throwing warm-up to the final game. The early game and
@@ -67,3 +68,11 @@ npm test
 - Cards tagged warm-up, agility ladder, relay, game or finisher have their own blocks. They appear
   in the main part only if their tag is in focus.
 - Materials are the highest number needed at any one time. Parallel groups are added together.
+
+## Address
+
+The app is a Worker, whose own address contains the account name. The small Pages project in
+`address/` passes every request on to it and provides <https://lux-training-planer.pages.dev>.
+It only has to be deployed again if something in that folder changes. Copy the folder to a place
+outside this repository first (Wrangler otherwise mixes it up with the app), then run
+`npx wrangler pages deploy --branch=main` in the copy.

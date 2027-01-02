@@ -149,9 +149,13 @@ const exerciseColumns = (e: ExerciseInput): Columns => ({
   complexity: e.complexity,
   players_min: e.playersMin,
   players_max: e.playersMax,
+  players_step: e.playersStep ?? 1,
+  players_list: JSON.stringify(e.playersList ?? []),
   minutes_min: e.minutesMin,
   minutes_max: e.minutesMax,
   tags: JSON.stringify(e.tags),
+  // A tag cannot be both; "always" wins.
+  optional_tags: JSON.stringify((e.optionalTags ?? []).filter((tag) => !e.tags.includes(tag))),
   needs_review: 0,
 });
 
@@ -253,8 +257,10 @@ app.delete('/tags/:key', async (c) => {
   await DB.batch([
     DB.prepare(
       `UPDATE exercises SET version = version + 1,
-         tags = (SELECT json_group_array(value) FROM json_each(exercises.tags) WHERE value <> ?1)
-       WHERE EXISTS (SELECT 1 FROM json_each(exercises.tags) WHERE value = ?1)`,
+         tags = (SELECT json_group_array(value) FROM json_each(exercises.tags) WHERE value <> ?1),
+         optional_tags = (SELECT json_group_array(value) FROM json_each(exercises.optional_tags) WHERE value <> ?1)
+       WHERE EXISTS (SELECT 1 FROM json_each(exercises.tags) WHERE value = ?1)
+          OR EXISTS (SELECT 1 FROM json_each(exercises.optional_tags) WHERE value = ?1)`,
     ).bind(key),
     DB.prepare('DELETE FROM tags WHERE key = ?').bind(key),
   ]);

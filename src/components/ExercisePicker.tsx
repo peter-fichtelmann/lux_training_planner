@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Tag } from '../../shared/constants.ts';
-import { textItem, toItem } from '../../shared/plan.ts';
+import { playersText } from '../../shared/players.ts';
+import { possibleTags, textItem, toItem } from '../../shared/plan.ts';
 import type { Exercise, PlanItem } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useData } from '../lib/data.tsx';
@@ -13,7 +14,7 @@ export function filterExercises(exercises: Exercise[], query: string, tags: read
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return exercises.filter((e) => {
     const text = `${e.name} ${e.description}`.toLowerCase();
-    return words.every((word) => text.includes(word)) && tags.every((tag) => e.tags.includes(tag));
+    return words.every((word) => text.includes(word)) && tags.every((tag) => possibleTags(e).includes(tag));
   });
 }
 
@@ -62,7 +63,7 @@ export function ExercisePicker({
                 <Flames min={exercise.intensityMin} max={exercise.intensityMax} />
                 <Complexity level={exercise.complexity} />
                 <span>{t.minutes(range(exercise.minutesMin, exercise.minutesMax))}</span>
-                <span>{t.people(range(exercise.playersMin, exercise.playersMax))}</span>
+                <span>{t.people(playersText(exercise))}</span>
               </span>
             </button>
           </li>

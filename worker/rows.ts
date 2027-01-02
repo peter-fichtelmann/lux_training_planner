@@ -24,9 +24,12 @@ export interface ExerciseRow extends MetaRow {
   complexity: number;
   players_min: number;
   players_max: number;
+  players_step: number;
+  players_list: string;
   minutes_min: number;
   minutes_max: number;
   tags: string;
+  optional_tags: string;
   needs_review: number;
 }
 
@@ -40,9 +43,12 @@ export const toExercise = (row: ExerciseRow): Exercise => ({
   complexity: row.complexity,
   playersMin: row.players_min,
   playersMax: row.players_max,
+  playersStep: row.players_step,
+  playersList: JSON.parse(row.players_list),
   minutesMin: row.minutes_min,
   minutesMax: row.minutes_max,
   tags: JSON.parse(row.tags),
+  optionalTags: JSON.parse(row.optional_tags),
   needsReview: row.needs_review === 1,
 });
 

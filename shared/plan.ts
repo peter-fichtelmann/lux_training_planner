@@ -1,10 +1,17 @@
-import type { BlockKind } from './constants.ts';
+import type { BlockKind, Tag } from './constants.ts';
+import { allowsPlayers, playersText } from './players.ts';
 import type { Block, Exercise, Plan, PlanItem, Slot } from './schemas.ts';
 import { toMinutes } from './time.ts';
 
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 }
+
+/** All tags a card can have, always or optionally. */
+export const possibleTags = (card: { tags: Tag[]; optionalTags?: Tag[] | undefined }): Tag[] => [
+  ...card.tags,
+  ...(card.optionalTags ?? []),
+];
 
 export function toItem(exercise: Exercise): PlanItem {
   return {
@@ -18,9 +25,12 @@ export function toItem(exercise: Exercise): PlanItem {
       complexity: exercise.complexity,
       playersMin: exercise.playersMin,
       playersMax: exercise.playersMax,
+      playersStep: exercise.playersStep,
+      playersList: exercise.playersList,
       minutesMin: exercise.minutesMin,
       minutesMax: exercise.minutesMax,
       tags: exercise.tags,
+      optionalTags: exercise.optionalTags,
     },
   };
 }
@@ -129,7 +139,7 @@ const CHAIN: BlockKind[] = ['throwing', 'split', 'main', 'game_end'];
 export type SlotWarning =
   | { type: 'empty' }
   | { type: 'duration'; min: number; max: number }
-  | { type: 'players'; min: number; max: number; actual: number }
+  | { type: 'players'; allowed: string; actual: number }
   | { type: 'repeat' }
   | { type: 'drop' };
 
@@ -159,17 +169,16 @@ export function checkPlan(plan: Plan): Map<string, SlotWarning[]> {
       const { card } = item;
       if (slot.minutes < card.minutesMin || slot.minutes > card.minutesMax)
         found.push({ type: 'duration', min: card.minutesMin, max: card.minutesMax });
-      if (players !== null && (players < card.playersMin || players > card.playersMax))
+      if (players !== null && !allowsPlayers(card, players))
         found.push({
           type: 'players',
-          min: card.playersMin,
-          max: card.playersMax,
+          allowed: playersText(card),
           actual: players,
         });
       if (plan.params) {
         const isGame = kind === 'game_early' || kind === 'game_end';
         if (item.exerciseId && seen.has(item.exerciseId) && !isGame) found.push({ type: 'repeat' });
-        if (CHAIN.includes(kind) && !card.tags.some((tag) => focus.includes(tag))) {
+        if (CHAIN.includes(kind) && !possibleTags(card).some((tag) => focus.includes(tag))) {
           const reference = track === null ? level : trackLevel;
           if (card.complexity < reference) found.push({ type: 'drop' });
           const next = Math.max(reference, card.complexity);

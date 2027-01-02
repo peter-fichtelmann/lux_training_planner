@@ -39,6 +39,7 @@ export const DEFAULT_PARAMS: PlannerParams = {
   startTime: '18:30',
   endTime: '20:30',
   focus: [],
+  exclude: [],
   split: false,
   splitGroups: ['chaser', 'beater'],
   splitMinutes: 30,

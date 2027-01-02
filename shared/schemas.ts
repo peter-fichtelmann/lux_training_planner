@@ -40,14 +40,21 @@ const cardFields = z.object({
   complexity: scale,
   playersMin: players,
   playersMax: players,
+  // Optional, because plans saved before these existed do not have them.
+  playersStep: z.number().int().min(1).max(50).optional(),
+  playersList: z.array(players).max(99).optional(),
   minutesMin: cardMinutes,
   minutesMax: cardMinutes,
+  /** Tags that always apply. */
   tags: tagKeys,
+  /** Tags that can apply, depending on how the exercise is run. */
+  optionalTags: tagKeys.optional(),
 });
 
 export const exerciseInputSchema = cardFields.refine(
   (e) =>
-    e.intensityMin <= e.intensityMax && e.playersMin <= e.playersMax && e.minutesMin <= e.minutesMax,
+    e.intensityMin <= e.intensityMax && e.playersMin <= e.playersMax && e.minutesMin <= e.minutesMax &&
+    (e.playersList ?? []).every((n) => n >= e.playersMin && n <= e.playersMax),
   { message: 'range' },
 );
 export type ExerciseInput = z.infer<typeof exerciseInputSchema>;
@@ -70,7 +77,7 @@ export const planItemSchema = z.object({
 });
 export type PlanItem = z.infer<typeof planItemSchema>;
 
-export const EMPTY_REASONS = ['no_cards', 'players', 'intensity', 'too_few'] as const;
+export const EMPTY_REASONS = ['no_cards', 'excluded', 'players', 'intensity', 'too_few'] as const;
 export type EmptyReason = (typeof EMPTY_REASONS)[number];
 
 const slotSchema = z.object({
@@ -104,6 +111,8 @@ export const plannerParamsSchema = z.object({
   startTime: timeSchema,
   endTime: timeSchema,
   focus: tagKeys,
+  /** Exercises that always have one of these tags are left out. */
+  exclude: tagKeys.optional(),
   split: z.boolean(),
   splitGroups: z.array(z.enum(SPLIT_GROUPS)).max(SPLIT_GROUPS.length),
   splitMinutes: blockMinutes,

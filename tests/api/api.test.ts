@@ -163,6 +163,22 @@ describe('exercises', () => {
   });
 });
 
+it('stores player counts and optional tags', async () => {
+  const cookie = await login();
+  const create = async (patch: object) => call('/exercises', { cookie, body: { ...exercise, ...patch } });
+  const old = await (await create({})).json<Exercise>();
+  expect(old).toMatchObject({ playersStep: 1, playersList: [], optionalTags: [] });
+  const key = (await (await call('/tags', { cookie, body: { label: 'Testtag' } })).json<TagEntry>()).key;
+  const card = await (await create({ playersMin: 8, playersMax: 11, playersList: [8, 10, 11], optionalTags: ['chaser', 'physical', key] })).json<Exercise>();
+  expect(card).toMatchObject({ playersList: [8, 10, 11], tags: ['chaser'], optionalTags: ['physical', key] });
+  expect((await create({ playersStep: 4 })).status).toBe(201);
+  for (const bad of [{ playersStep: 0 }, { playersList: [50] }, { playersList: [5.5] }]) expect((await create(bad)).status).toBe(400);
+  await call(`/tags/${key}`, { cookie, method: 'DELETE' });
+  const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();
+  expect(cards.find((e) => e.id === card.id)).toMatchObject({ tags: ['chaser'], optionalTags: ['physical'], version: 2 });
+  for (const e of cards.filter((c) => !c.id.startsWith('starter-'))) await call(`/exercises/${e.id}`, { cookie, method: 'DELETE' });
+});
+
 describe('materials', () => {
   const list = async (cookie: string) => (await call('/materials', { cookie })).json<string[]>();
   const add = async (cookie: string, name: string) =>

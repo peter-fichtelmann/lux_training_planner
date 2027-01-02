@@ -52,9 +52,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       api.defaults.get(),
     ]);
     const params = { ...DEFAULT_PARAMS, ...defaults };
-    // A removed tag must not linger invisibly in the saved focus.
-    const focus = params.focus.filter((tag) => tagEntries.some((entry) => entry.key === tag));
-    setData({ exercises, materials, tagEntries, series, defaults: { ...params, focus } });
+    // A removed tag must not linger invisibly in the saved settings.
+    const known = (list: Tag[] = []) => list.filter((tag) => tagEntries.some((e) => e.key === tag));
+    setData({ exercises, materials, tagEntries, series, defaults: { ...params, focus: known(params.focus), exclude: known(params.exclude) } });
   }, []);
 
   const load = useCallback(() => {

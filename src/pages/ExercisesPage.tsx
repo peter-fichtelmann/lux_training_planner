@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Tag } from '../../shared/constants.ts';
 import { materialLabel } from '../../shared/materials.ts';
+import { playersText } from '../../shared/players.ts';
 import type { Exercise } from '../../shared/schemas.ts';
 import { ExerciseForm } from '../components/ExerciseForm.tsx';
 import { filterExercises } from '../components/ExercisePicker.tsx';
@@ -101,7 +102,7 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
         </div>
         <div>
           <dt>{t.exercise.players}</dt>
-          <dd>{range(e.playersMin, e.playersMax)}</dd>
+          <dd>{playersText(e)}</dd>
         </div>
         <div>
           <dt>{t.plan.duration}</dt>
@@ -116,7 +117,7 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
               .map((m) => `${m.qty} ${materialLabel(m.name, lang)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
               .join(' · ')}
       </p>
-      <TagList tags={e.tags} />
+      <TagList tags={e.tags} optional={e.optionalTags} />
     </article>
   );
 }

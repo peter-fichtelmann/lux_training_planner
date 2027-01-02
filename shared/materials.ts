@@ -31,9 +31,10 @@ export function normalizeMaterial(name: string): string {
 
 export interface MaterialTotal {
   name: string;
-  /** Pieces needed. For perPerson entries without a known head count this is per person. */
+  /** Pieces needed. For perPerson entries without a known head count this is per `persons` people. */
   qty: number;
   perPerson: boolean;
+  persons: number;
 }
 
 /**
@@ -52,13 +53,18 @@ export function planMaterials(plan: Plan): MaterialTotal[] {
       for (const material of slot.item?.materials ?? []) {
         const perPerson = material.perPerson && players === null;
         let name = normalizeMaterial(material.name);
-        let qty = material.perPerson && players !== null ? material.qty * players : material.qty;
+        const persons = perPerson ? (material.persons ?? 1) : 1;
+        // A started group needs its own equipment: 14 people with one per 6 need three.
+        let qty =
+          material.perPerson && players !== null
+            ? material.qty * Math.ceil(players / (material.persons ?? 1))
+            : material.qty;
         if (name === 'hoopset') {
           name = 'hoop';
           qty *= HOOPS_PER_SET;
         }
-        const key = `${name.toLowerCase()}|${perPerson}`;
-        demand.set(key, { name, perPerson, qty: (demand.get(key)?.qty ?? 0) + qty });
+        const key = `${name.toLowerCase()}|${perPerson}|${persons}`;
+        demand.set(key, { name, perPerson, persons, qty: (demand.get(key)?.qty ?? 0) + qty });
       }
     }
     for (const [key, entry] of demand)

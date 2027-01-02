@@ -16,6 +16,7 @@ import { toMinutes, toTime } from '../../shared/time.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useData } from '../lib/data.tsx';
 import { formatNumber, range } from '../lib/format.ts';
+import { materialText } from '../lib/materialText.ts';
 import { planToText } from '../lib/planText.ts';
 import { ExercisePicker } from './ExercisePicker.tsx';
 import { Stepper, StepperRow, TagList } from './Fields.tsx';
@@ -263,9 +264,9 @@ export function PlanEditor({
           ) : (
             <ul>
               {materials.map((m) => (
-                <li key={`${m.name}${m.perPerson}`}>
+                <li key={`${m.name}${m.perPerson}${m.persons}`}>
                   <strong>{m.qty}</strong> {materialLabel(m.name, lang)}
-                  {m.perPerson && ` ${t.exercise.perPerson}`}
+                  {m.perPerson && ` ${t.exercise.perPersons(m.persons)}`}
                 </li>
               ))}
             </ul>
@@ -427,7 +428,7 @@ function SlotRow({ slot, kind, start, warnings, without, open, first, last, ...o
             <p>
               <strong>{t.exercise.materials}:</strong>{' '}
               {item.materials
-                .map((m) => `${m.qty} ${materialLabel(m.name, lang)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
+                .map((m) => materialText(m, lang, t))
                 .join(', ')}
             </p>
           )}

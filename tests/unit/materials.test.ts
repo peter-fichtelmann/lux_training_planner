@@ -42,3 +42,22 @@ it('counts three hoops as one hoopset, across blocks and tracks', () => {
   // The hoops of a set can be used one by one in another block.
   expect(hoops([['hoopset', 1]], [['hoop', 2]])).toEqual({ hoopset: 1 });
 });
+
+it('counts per n people, rounding up for each group', () => {
+  const block = newBlock('main', 10, {
+    ...textItem('x'),
+    materials: [
+      { name: 'hoopset', qty: 1, perPerson: true, persons: 6 },
+      { name: 'volleyball', qty: 2, perPerson: true, persons: 4 },
+    ],
+  });
+  const at = (participants: number | null) => planMaterials({ participants, params: null, blocks: [block] });
+  expect(at(12).map((m) => m.qty)).toEqual([2, 6]);
+  expect(at(14).map((m) => m.qty)).toEqual([3, 8]);
+  expect(at(null)).toEqual([
+    { name: 'hoopset', qty: 1, perPerson: true, persons: 6 },
+    { name: 'volleyball', qty: 2, perPerson: true, persons: 4 },
+  ]);
+  const tracks = [9, 5].map((players, i) => ({ group: (['chaser', 'beater'] as const)[i]!, players, slots: [newSlot(10, block.item)] }));
+  expect(planMaterials({ participants: 14, params: null, blocks: [{ ...newBlock('split', 10), tracks }] })[0]!.qty).toBe(3);
+});

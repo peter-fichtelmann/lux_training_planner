@@ -202,8 +202,14 @@ function MaterialsEditor({ materials, onChange }: { materials: MaterialEntry[]; 
           </select>
           <label className="check">
             <input type="checkbox" checked={material.perPerson} onChange={(e) => patch(index, { perPerson: e.target.checked })} />
-            {t.exercise.perPerson}
+            {material.perPerson ? t.exercise.per : t.exercise.perPersons(1)}
           </label>
+          {material.perPerson && (
+            <span className="range">
+              <NumberInput label={t.exercise.personsPerQuantity} value={material.persons ?? 1} min={1} max={99} onChange={(persons) => patch(index, { persons })} />
+              {t.exercise.persons(material.persons ?? 1)}
+            </span>
+          )}
           <IconButton
             icon="trash"
             label={t.plan.remove}

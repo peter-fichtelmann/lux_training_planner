@@ -27,7 +27,10 @@ export const materialSchema = z.object({
   /** A key from shared/materials.ts or free text. */
   name: materialName,
   qty: z.number().int().min(1).max(99),
+  /** true: the quantity depends on the number of people. */
   perPerson: z.boolean(),
+  /** With perPerson: quantity for every n people, e.g. 1 hoopset per 6. Missing means 1. */
+  persons: z.number().int().min(1).max(99).optional(),
 });
 export type MaterialEntry = z.infer<typeof materialSchema>;
 

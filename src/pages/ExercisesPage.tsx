@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import type { Tag } from '../../shared/constants.ts';
-import { materialLabel } from '../../shared/materials.ts';
 import { playersText } from '../../shared/players.ts';
 import type { Exercise } from '../../shared/schemas.ts';
 import { ExerciseForm } from '../components/ExerciseForm.tsx';
@@ -11,6 +10,7 @@ import { MaterialPoolDialog } from '../components/MaterialPool.tsx';
 import { TagPoolDialog } from '../components/TagPool.tsx';
 import { Complexity, Flames } from '../components/Scale.tsx';
 import { useI18n } from '../i18n/index.tsx';
+import { materialText } from '../lib/materialText.ts';
 import { useData } from '../lib/data.tsx';
 import { range } from '../lib/format.ts';
 
@@ -114,7 +114,7 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
         {e.materials.length === 0
           ? t.exercise.noMaterials
           : e.materials
-              .map((m) => `${m.qty} ${materialLabel(m.name, lang)}${m.perPerson ? ` ${t.exercise.perPerson}` : ''}`)
+              .map((m) => materialText(m, lang, t))
               .join(' · ')}
       </p>
       <TagList tags={e.tags} optional={e.optionalTags} />

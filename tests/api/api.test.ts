@@ -172,6 +172,8 @@ it('stores player counts and optional tags', async () => {
   const card = await (await create({ playersMin: 8, playersMax: 11, playersList: [8, 10, 11], optionalTags: ['chaser', 'physical', key] })).json<Exercise>();
   expect(card).toMatchObject({ playersList: [8, 10, 11], tags: ['chaser'], optionalTags: ['physical', key] });
   expect((await create({ playersStep: 4 })).status).toBe(201);
+  const perSix = [{ name: 'hoopset', qty: 1, perPerson: true, persons: 6 }];
+  expect((await (await create({ materials: perSix })).json<Exercise>()).materials).toEqual(perSix);
   for (const bad of [{ playersStep: 0 }, { playersList: [50] }, { playersList: [5.5] }]) expect((await create(bad)).status).toBe(400);
   await call(`/tags/${key}`, { cookie, method: 'DELETE' });
   const cards = await (await call('/exercises', { cookie })).json<Exercise[]>();

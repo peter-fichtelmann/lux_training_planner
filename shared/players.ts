@@ -17,6 +17,22 @@ export function allowsPlayers(card: PlayerCount, players: number): boolean {
   );
 }
 
+/** Every number of participants an exercise works for. */
+export function allowedPlayers(card: PlayerCount): number[] {
+  const numbers: number[] = [];
+  for (let n = card.playersMin; n <= card.playersMax; n++) if (allowsPlayers(card, n)) numbers.push(n);
+  return numbers;
+}
+
+/** The distance between the allowed numbers if it is always the same, e.g. 4 for 4, 8, 12. */
+export function playersStepOf(card: PlayerCount): number | null {
+  const numbers = allowedPlayers(card);
+  const step = (numbers[1] ?? 0) - (numbers[0] ?? 0);
+  return numbers.length > 1 && numbers.every((n, i) => i === 0 || n - numbers[i - 1]! === step)
+    ? step
+    : null;
+}
+
 /** "4–24", "4, 8, 12 … 24" or "8, 10, 11" */
 export function playersText(card: PlayerCount): string {
   const { playersMin: min, playersMax: max, playersStep: step = 1, playersList: list } = card;

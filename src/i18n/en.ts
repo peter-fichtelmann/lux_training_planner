@@ -141,6 +141,16 @@ export const en: Messages = {
       `Remove “${name}” from the list?${uses > 0 ? ` ${uses === 1 ? '1 exercise uses it and keeps' : `${uses} exercises use it and keep`} it.` : ''}`,
   },
 
+  filter: {
+    more: 'More filters',
+    moreActive: (n) => `More filters (${n} active)`,
+    reset: 'Reset',
+    anyone: 'anyone',
+    createdBy: 'Created by',
+    updatedBy: 'Last edited by',
+    people: (created, updated) => `Created: ${created} · Last edited: ${updated}`,
+  },
+
   planner: {
     quadballEnd: 'Real quadball as the last game, if possible',
     exclude: 'Exclude',

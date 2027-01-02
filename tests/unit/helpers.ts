@@ -27,6 +27,7 @@ export function card(id: string, tags: Tag[], patch: Partial<Exercise> = {}): Ex
     minutesMax: 15,
     tags,
     needsReview: false,
+    createdBy: 'test',
     version: 1,
     updatedBy: 'test',
     updatedAt: '2026-01-01T00:00:00Z',

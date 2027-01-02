@@ -31,7 +31,7 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
   const { reload, notify, tags, tagLabel } = useData();
   const [form, setForm] = useState<ExerciseInput>(() => {
     if (!exercise) return EMPTY;
-    const { id: _id, version: _v, updatedAt: _at, updatedBy: _by, needsReview: _r, ...input } = exercise;
+    const { id: _id, version: _v, updatedAt: _at, updatedBy: _by, createdBy: _creator, needsReview: _r, ...input } = exercise;
     return input;
   });
   const [error, setError] = useState<string | null>(null);

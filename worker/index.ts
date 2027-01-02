@@ -169,7 +169,8 @@ app.get('/exercises', async (c) => {
 
 app.post('/exercises', async (c) => {
   const input = await readBody(c, exerciseInputSchema);
-  return c.json(toExercise(await insert<ExerciseRow>(c, 'exercises', exerciseColumns(input))), 201);
+  const columns = { ...exerciseColumns(input), created_by: c.get('trainer') };
+  return c.json(toExercise(await insert<ExerciseRow>(c, 'exercises', columns)), 201);
 });
 
 app.put('/exercises/:id', async (c) => {

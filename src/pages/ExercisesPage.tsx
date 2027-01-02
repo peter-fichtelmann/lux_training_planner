@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Tag } from '../../shared/constants.ts';
+import { matchesFilter, NO_FILTER } from '../../shared/exerciseFilter.ts';
 import { playersText } from '../../shared/players.ts';
 import type { Exercise } from '../../shared/schemas.ts';
+import { ExerciseFilters } from '../components/ExerciseFilters.tsx';
 import { ExerciseForm } from '../components/ExerciseForm.tsx';
 import { filterExercises } from '../components/ExercisePicker.tsx';
 import { Chips, TagList } from '../components/Fields.tsx';
@@ -19,6 +21,7 @@ export function ExercisesPage() {
   const { exercises, tags: allTags, tagLabel } = useData();
   const [query, setQuery] = useState('');
   const [tags, setTags] = useState<Tag[]>([]);
+  const [filter, setFilter] = useState(NO_FILTER);
   const [onlyReview, setOnlyReview] = useState(false);
   const [showPool, setShowPool] = useState(false);
   const [showTags, setShowTags] = useState(false);
@@ -26,8 +29,8 @@ export function ExercisesPage() {
 
   const review = exercises.filter((e) => e.needsReview).length;
   const shown = useMemo(
-    () => filterExercises(exercises, query, tags.filter((tag) => allTags.includes(tag))).filter((e) => !onlyReview || e.needsReview),
-    [exercises, allTags, query, tags, onlyReview],
+    () => filterExercises(exercises, query, tags.filter((tag) => allTags.includes(tag))).filter((e) => (!onlyReview || e.needsReview) && matchesFilter(e, filter)),
+    [exercises, allTags, query, tags, onlyReview, filter],
   );
 
   return (
@@ -50,6 +53,7 @@ export function ExercisesPage() {
       <div className="filters">
         <input type="search" aria-label={t.exercise.search} placeholder={t.exercise.search} value={query} onChange={(e) => setQuery(e.target.value)} />
         <Chips options={allTags} selected={tags.filter((tag) => allTags.includes(tag))} onChange={setTags} label={t.exercise.filterTags} text={tagLabel} />
+        <ExerciseFilters filter={filter} onChange={setFilter} />
         {(review > 0 || onlyReview) && (
           <button type="button" className="chip chip-review" aria-pressed={onlyReview} onClick={() => setOnlyReview(!onlyReview)}>
             {t.exercise.onlyReview(review)}
@@ -118,6 +122,7 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
               .join(' · ')}
       </p>
       <TagList tags={e.tags} optional={e.optionalTags} />
+      <p className="card-people">{t.filter.people(e.createdBy || '–', e.updatedBy)}</p>
     </article>
   );
 }

@@ -142,6 +142,16 @@ export const de = {
       `„${name}“ aus der Liste entfernen?${uses > 0 ? ` ${uses === 1 ? '1 Übung nutzt es und behält' : `${uses} Übungen nutzen es und behalten`} es.` : ''}`,
   },
 
+  filter: {
+    more: 'Mehr Filter',
+    moreActive: (n: number) => `Mehr Filter (${n} aktiv)`,
+    reset: 'Zurücksetzen',
+    anyone: 'alle',
+    createdBy: 'Erstellt von',
+    updatedBy: 'Zuletzt bearbeitet von',
+    people: (created: string, updated: string) => `Erstellt: ${created} · Zuletzt bearbeitet: ${updated}`,
+  },
+
   planner: {
     quadballEnd: 'Richtiges Quadball als letztes Spiel, wenn möglich',
     exclude: 'Ausschließen',

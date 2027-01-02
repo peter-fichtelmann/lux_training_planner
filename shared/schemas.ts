@@ -70,7 +70,7 @@ interface RowMeta {
   updatedBy: string;
   updatedAt: string;
 }
-export type Exercise = ExerciseInput & RowMeta & { needsReview: boolean };
+export type Exercise = ExerciseInput & RowMeta & { needsReview: boolean; createdBy: string };
 
 /** Copy of a card inside a plan. Free-text blocks only have a name. */
 export const planItemSchema = z.object({

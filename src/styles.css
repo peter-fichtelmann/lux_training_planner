@@ -653,6 +653,24 @@ input.number {
 .filters input {
   max-width: 28rem;
 }
+.more-filters {
+  display: grid;
+  gap: 0.7rem;
+  width: 100%;
+}
+.filter-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.card-people {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));

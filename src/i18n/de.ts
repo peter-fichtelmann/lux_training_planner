@@ -150,7 +150,8 @@ export const de = {
     anyone: 'alle',
     createdBy: 'Erstellt von',
     updatedBy: 'Zuletzt bearbeitet von',
-    people: (created: string, updated: string) => `Erstellt: ${created} · Zuletzt bearbeitet: ${updated}`,
+    createdByName: (name: string) => `Erstellt von ${name}`,
+    updatedByName: (name: string) => `Zuletzt bearbeitet von ${name}`,
   },
 
   planner: {

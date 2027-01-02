@@ -190,7 +190,7 @@ it('remembers the creator when someone else edits a card', async () => {
   const edited = await call(`/exercises/${card.id}`, { cookie: alex, method: 'PUT', body: { version: 1, data: exercise } });
   expect(await edited.json()).toMatchObject({ createdBy: 'Kim', updatedBy: 'Alex' });
   const cards = await (await call('/exercises', { cookie: kim })).json<Exercise[]>();
-  expect(cards.find((e) => e.id === 'starter-01')!.createdBy).toBe('Startkarten');
+  expect(cards.find((e) => e.id === 'starter-01')!).toMatchObject({ createdBy: 'Peter', updatedBy: 'Peter' });
   await call(`/exercises/${card.id}`, { cookie: kim, method: 'DELETE' });
 });
 

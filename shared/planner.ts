@@ -514,10 +514,10 @@ export function generatePlan(
 }
 
 /**
- * Rewards a main part that stays on a level for two exercises and then moves on (2, 2, 3, 3, 4):
- * at least one pair, but no level for more than two exercises in a row.
+ * Exercises in the main part that are the third or later in a row on the same complexity level.
+ * Two in a row are fine. Dropping to a lower level is worse than any of this.
  */
-function complexitySteps(plan: Plan): number {
+function levelRepeats(plan: Plan): number {
   const runs: number[] = [];
   let previous: number | null = null;
   for (const block of plan.blocks) {
@@ -527,13 +527,12 @@ function complexitySteps(plan: Plan): number {
     else runs.push(1);
     previous = level;
   }
-  const tooLong = runs.reduce((total, run) => total + Math.max(0, run - 2), 0);
-  return (runs.some((run) => run >= 2) ? 1.5 : 0) - 1.5 * tooLong;
+  return runs.reduce((total, run) => total + Math.max(0, run - 2), 0);
 }
 
-/** How well a plan meets the soft wishes: focus, average intensity, complexity in steps. */
+/** How well a plan meets the soft wishes: focus, average intensity, no long stretch on one level. */
 function score(plan: Plan, params: PlannerParams): number {
-  let total = complexitySteps(plan);
+  let total = -1.5 * levelRepeats(plan);
   if (params.focus.length > 0) {
     let matching = 0;
     let minutes = 0;
@@ -606,7 +605,9 @@ export function rerollSlot(
     () => true,
   ];
   for (const allowed of levelsToTry) {
-    const options = cards.filter(allowed);
+    let options = cards.filter(allowed);
+    const varied = options.filter((e) => levelRepeats(replace(e)) === 0);
+    if (varied.length > 0) options = varied;
     if (options.length > 0)
       return replace(pickWeighted(options, (e) => weightOf(e, params), rng));
   }

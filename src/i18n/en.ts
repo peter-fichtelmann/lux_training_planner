@@ -149,7 +149,8 @@ export const en: Messages = {
     anyone: 'anyone',
     createdBy: 'Created by',
     updatedBy: 'Last edited by',
-    people: (created, updated) => `Created: ${created} · Last edited: ${updated}`,
+    createdByName: (name) => `Created by ${name}`,
+    updatedByName: (name) => `Last edited by ${name}`,
   },
 
   planner: {

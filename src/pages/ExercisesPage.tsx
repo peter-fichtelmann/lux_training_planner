@@ -14,6 +14,7 @@ import { Complexity, Flames } from '../components/Scale.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { materialText } from '../lib/materialText.ts';
 import { useData } from '../lib/data.tsx';
+import { nameHues } from '../lib/nameColors.ts';
 import { range } from '../lib/format.ts';
 
 export function ExercisesPage() {
@@ -28,6 +29,7 @@ export function ExercisesPage() {
   const [editing, setEditing] = useState<Exercise | 'new' | null>(null);
 
   const review = exercises.filter((e) => e.needsReview).length;
+  const hues = useMemo(() => nameHues(exercises.flatMap((e) => [e.createdBy, e.updatedBy])), [exercises]);
   const shown = useMemo(
     () => filterExercises(exercises, query, tags.filter((tag) => allTags.includes(tag))).filter((e) => (!onlyReview || e.needsReview) && matchesFilter(e, filter)),
     [exercises, allTags, query, tags, onlyReview, filter],
@@ -67,7 +69,7 @@ export function ExercisesPage() {
       <ul className="cards">
         {shown.map((exercise) => (
           <li key={exercise.id}>
-            <ExerciseCard exercise={exercise} onEdit={() => setEditing(exercise)} />
+            <ExerciseCard exercise={exercise} hues={hues} onEdit={() => setEditing(exercise)} />
           </li>
         ))}
       </ul>
@@ -79,7 +81,10 @@ export function ExercisesPage() {
   );
 }
 
-function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () => void }) {
+const nameStyle = (hues: Map<string, number>, name: string) =>
+  ({ '--hue': hues.get(name) ?? 0 }) as React.CSSProperties;
+
+function ExerciseCard({ exercise: e, hues, onEdit }: { exercise: Exercise; hues: Map<string, number>; onEdit: () => void }) {
   const { t, lang } = useI18n();
   return (
     <article className="card">
@@ -89,7 +94,17 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
             {e.name}
           </button>
         </h2>
-        {e.needsReview && <span className="badge">{t.exercise.review}</span>}
+        <div className="card-corner">
+          <span className="person" style={nameStyle(hues, e.createdBy)} title={t.filter.createdByName(e.createdBy)}>
+            {e.createdBy}
+          </span>
+          {e.updatedBy !== e.createdBy && (
+            <span className="person" style={nameStyle(hues, e.updatedBy)} title={t.filter.updatedByName(e.updatedBy)}>
+              <Icon name="edit" /> {e.updatedBy}
+            </span>
+          )}
+          {e.needsReview && <span className="badge">{t.exercise.review}</span>}
+        </div>
       </header>
       <dl className="card-facts">
         <div>
@@ -122,7 +137,6 @@ function ExerciseCard({ exercise: e, onEdit }: { exercise: Exercise; onEdit: () 
               .join(' · ')}
       </p>
       <TagList tags={e.tags} optional={e.optionalTags} />
-      <p className="card-people">{t.filter.people(e.createdBy || '–', e.updatedBy)}</p>
     </article>
   );
 }

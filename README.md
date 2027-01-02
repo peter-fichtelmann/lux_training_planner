@@ -67,7 +67,8 @@ npm test
   empty and says why.
 - Tactical complexity never drops from the throwing warm-up to the final game. The early game and
   exercises that match the focus are exempt.
-- In the main part it aims for steps: two exercises on the same level, then a higher one.
+- In the main part it avoids three or more exercises in a row on the same level, unless the only
+  other way would be a drop in complexity.
 - If there are too few cards, it first stretches durations, then repeats an exercise, then allows a
   drop in complexity. Each compromise is shown on the block.
 - Trainers can add, rename and remove tags. Tags the planner needs can only be renamed.

@@ -222,16 +222,21 @@ it('fills the throwing warm-up only with cards made for it', () => {
   expect(gap.emptyReason).toBe('no_cards');
 });
 
-it('raises the complexity of the main part in steps of two exercises', () => {
+it('avoids three exercises in a row on the same level, but does not demand pairs', () => {
   const mainLevels = (pool: Exercise[], patch: Partial<PlannerParams> = {}) =>
     SEEDS.map((seed) => plan(patch, seed, pool).blocks.filter((b) => b.kind === 'main').map((b) => b.item!.card!.complexity).join(''));
-  for (const levels of mainLevels(richPool())) {
-    expect(levels).toMatch(/(.)\1/);
-    expect(levels).not.toMatch(/(.)\1\1/);
-  }
+  const rich = mainLevels(richPool());
+  for (const levels of rich) expect(levels).not.toMatch(/(.)\1\1/);
+  expect(rich.some((levels) => !/(.)\1/.test(levels))).toBe(true);
   // Without a choice the level simply stays the same instead of leaving gaps.
   const flat = richPool().map((e) => (e.tags.includes('game') ? e : { ...e, complexity: 1 }));
   for (const levels of mainLevels(flat)) expect(levels).toMatch(/^1+$/);
+  // Three in a row are still better than a lower level after a higher one.
+  const few = richPool().filter((e) => !e.tags.some((tag) => ['chaser', 'beater', 'seeker', 'beginner', 'physical'].includes(tag)));
+  const cards = [3, 3, 3, 3].map((complexity, i) => card(`c${i}`, ['chaser'], { complexity, minutesMin: 10 }));
+  const low = card('low', ['chaser'], { complexity: 1, minutesMin: 10 });
+  const hard = few.map((e) => (e.tags.includes('throwing_warmup') ? { ...e, complexity: 3 } : e));
+  for (const levels of mainLevels([...hard, ...cards, low])) expect(levels).toMatch(/^3+$/);
 });
 
 describe('seekers', () => {

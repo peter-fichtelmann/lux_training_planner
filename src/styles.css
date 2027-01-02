@@ -678,7 +678,8 @@ input.number {
 .person {
   /* One hue per person; lightness keeps it readable in both themes. */
   color: oklch(var(--name-lightness) 0.13 var(--hue));
-  font-size: 0.82rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
   font-weight: 600;
   line-height: 1.3;
   text-align: right;

@@ -63,6 +63,8 @@ npm test
 - The last game is the card marked as real quadball whenever it fits. This can be switched off.
 - The combined group seeker + beater gets cards that have both tags. Cards that always have the
   seeker tag are excluded by default; a split group always gets cards with its own tags.
+- Cards marked as preparation for body contact are only used directly before an exercise that always
+  has that tag.
 - Tag, number of people and intensity limits are never violated. If nothing fits, the block stays
   empty and says why.
 - Tactical complexity never drops from the throwing warm-up to the final game. The early game and

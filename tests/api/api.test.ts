@@ -174,6 +174,7 @@ it('stores player counts and optional tags', async () => {
   expect((await create({ playersStep: 4 })).status).toBe(201);
   expect(await (await create({ realQuadball: true })).json()).toMatchObject({ realQuadball: true });
   expect(old.realQuadball).toBe(false);
+  expect(await (await create({ beforeContact: true })).json()).toMatchObject({ beforeContact: true });
   const perSix = [{ name: 'hoopset', qty: 1, perPerson: true, persons: 6 }];
   expect((await (await create({ materials: perSix })).json<Exercise>()).materials).toEqual(perSix);
   for (const bad of [{ playersStep: 0 }, { playersList: [50] }, { playersList: [5.5] }]) expect((await create(bad)).status).toBe(400);

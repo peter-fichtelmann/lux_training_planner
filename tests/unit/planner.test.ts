@@ -210,8 +210,9 @@ it('fills the throwing warm-up only with cards made for it', () => {
   const passing = Array.from({ length: 5 }, (_, i) => card(`pass${i}`, ['throwing', 'chaser'], { complexity: 1 }));
   const both = card('hoops', ['throwing', 'chaser'], { optionalTags: ['throwing_warmup'], complexity: 1 });
   const used = { warmup: new Set<string>(), main: new Set<string>() };
+  const roles = richPool().filter((e) => !/^(chaser|beater|seeker|beginner|physical)/.test(e.id));
   for (let seed = 0; seed < 40; seed++)
-    for (const b of plan({}, seed, [...richPool(), ...passing, both]).blocks) {
+    for (const b of plan({}, seed, [...roles, ...passing, both]).blocks) {
       if (b.kind === 'throwing') used.warmup.add(b.item!.name);
       if (b.kind === 'main') used.main.add(b.item!.name);
     }
@@ -237,6 +238,53 @@ it('avoids three exercises in a row on the same level, but does not demand pairs
   const low = card('low', ['chaser'], { complexity: 1, minutesMin: 10 });
   const hard = few.map((e) => (e.tags.includes('throwing_warmup') ? { ...e, complexity: 3 } : e));
   for (const levels of mainLevels([...hard, ...cards, low])) expect(levels).toMatch(/^3+$/);
+});
+
+describe('preparation for body contact', () => {
+  const prep = card('prep', ['chaser', 'physical'], { complexity: 1, minutesMax: 10, beforeContact: true });
+  const contact = ['tackle', 'driven', 'tunnel'].map((id) => card(id, ['chaser', 'physical'], { complexity: 2, minutesMin: 10 }));
+  const calm = Array.from({ length: 8 }, (_, i) => card(`calm${i}`, ['chaser'], { complexity: 1 + (i % 4), minutesMin: 10 }));
+  const roles = richPool().filter((e) => ['warmup', 'agility_ladder', 'relay', 'throwing', 'game', 'finisher'].some((tag) => e.tags.includes(tag)))
+    .map((e) => (e.tags.includes('throwing') ? { ...e, complexity: 1 } : e));
+  const pool = [...roles, prep, ...contact, ...calm];
+
+  it.each([['main part', {}], ['split', { split: true }], ['focus', { focus: ['physical' as Tag] }]])('is used, but only directly before contact: %s', (_, patch) => {
+    let used = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const p = plan(patch, seed, pool);
+      const slots = placeSlots(p);
+      slots.forEach((s, i) => {
+        if (s.slot.item?.name !== 'prep') return;
+        used++;
+        if (slots[i + 1]!.track === s.track) expect(['tackle', 'driven', 'tunnel']).toContain(slots[i + 1]!.slot.item!.name);
+      });
+      expect(warningTypes(p)).not.toContain('before_contact');
+    }
+    expect(used).toBeGreaterThan(2);
+  });
+
+  it('is left out without a contact exercise, even if that leaves a gap', () => {
+    for (const seed of SEEDS) expect(names(plan({}, seed, [...roles, prep, ...calm]))).not.toContain('prep');
+    for (const seed of SEEDS) expect(names(plan({}, seed, [...roles, prep]))).not.toContain('prep');
+  });
+
+  it('keeps the pair together in single rolls and warns after manual changes', () => {
+    let checked = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const p = plan({}, seed, pool);
+      const slots = placeSlots(p);
+      const at = slots.findIndex((s) => s.slot.item?.name === 'prep');
+      for (const { slot } of slots) {
+        const next = rerollSlot(p, slot.id, pool, DEFAULT_PARAMS, seeded(seed));
+        if (next) expect(warningTypes(next)).not.toContain('before_contact');
+      }
+      if (at < 0) continue;
+      checked++;
+      const broken = replaceSlot(p, slots[at + 1]!.slot.id, { item: toItem(calm[0]!) });
+      expect(checkPlan(broken).get(slots[at]!.slot.id)).toContainEqual({ type: 'before_contact' });
+    }
+    expect(checked).toBeGreaterThan(3);
+  });
 });
 
 describe('seekers', () => {

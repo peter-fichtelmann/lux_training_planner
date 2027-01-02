@@ -136,6 +136,8 @@ export const en: Messages = {
     listError: 'Please enter at least one number of participants, e.g. 8, 10, 11.',
     realQuadball: 'Real quadball',
     realQuadballHint: 'The planner prefers this exercise as the last game.',
+    beforeContact: (tag) => `Only directly before an exercise with “${tag}”`,
+    beforeContactHint: 'For preparation such as wrapping drills. Otherwise the planner leaves it out.',
     tagsAlways: 'Always',
     tagsOptional: 'Optional: with or without, depending on how you run it',
     optional: 'optional',
@@ -260,6 +262,7 @@ export const en: Messages = {
       too_few: 'There are not enough suitable cards.',
     },
     warnings: {
+      before_contact: (tag) => `Belongs directly before an exercise with “${tag}”`,
       duration: (range) => `The card suggests ${range} min`,
       players: (range, actual) => `Meant for ${range} people, here ${actual}`,
       repeat: 'Already used earlier in the plan',

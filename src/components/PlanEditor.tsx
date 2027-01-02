@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { GROUP_TAGS, type BlockKind, type SplitGroup, type Tag } from '../../shared/constants.ts';
+import { CONTACT_TAG, GROUP_TAGS, type BlockKind, type SplitGroup, type Tag } from '../../shared/constants.ts';
 import { materialLabel, planMaterials } from '../../shared/materials.ts';
 import {
   averageIntensity,
@@ -414,6 +414,7 @@ interface SlotRowProps {
 
 function SlotRow({ slot, kind, start, warnings, without, open, first, last, ...on }: SlotRowProps) {
   const { t, lang } = useI18n();
+  const { tagLabel } = useData();
   const { item } = slot;
   const hints = warnings.flatMap((warning) => {
     switch (warning.type) {
@@ -425,6 +426,8 @@ function SlotRow({ slot, kind, start, warnings, without, open, first, last, ...o
         return [t.plan.warnings.repeat];
       case 'drop':
         return [t.plan.warnings.drop];
+      case 'before_contact':
+        return [t.plan.warnings.before_contact(tagLabel(CONTACT_TAG))];
       case 'empty':
         return slot.emptyReason ? [t.plan.emptyReasons[slot.emptyReason]] : [];
     }

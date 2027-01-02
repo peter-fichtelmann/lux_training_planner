@@ -15,7 +15,11 @@ export const REQUIRED_TAGS: readonly Tag[] = [
   'relay',
   'game',
   'finisher',
+  'physical',
 ];
+
+/** Body contact. Cards marked `beforeContact` prepare for an exercise that always has this tag. */
+export const CONTACT_TAG: Tag = 'physical';
 
 export const SPLIT_GROUPS = ['chaser', 'beater', 'seeker', 'seeker_beater', 'beginner'] as const;
 export type SplitGroup = (typeof SPLIT_GROUPS)[number];

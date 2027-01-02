@@ -31,6 +31,7 @@ export interface ExerciseRow extends MetaRow {
   tags: string;
   optional_tags: string;
   real_quadball: number;
+  before_contact: number;
   needs_review: number;
   created_by: string;
 }
@@ -52,6 +53,7 @@ export const toExercise = (row: ExerciseRow): Exercise => ({
   tags: JSON.parse(row.tags),
   optionalTags: JSON.parse(row.optional_tags),
   realQuadball: row.real_quadball === 1,
+  beforeContact: row.before_contact === 1,
   needsReview: row.needs_review === 1,
   createdBy: row.created_by,
 });

@@ -137,6 +137,8 @@ export const de = {
     listError: 'Bitte gib mindestens eine Teilnehmerzahl ein, z. B. 8, 10, 11.',
     realQuadball: 'Richtiges Quadball',
     realQuadballHint: 'Der Planer nimmt diese Übung bevorzugt als letztes Spiel.',
+    beforeContact: (tag: string) => `Nur direkt vor einer Übung mit „${tag}“`,
+    beforeContactHint: 'Für Vorbereitung wie Einwrappen. Der Planer lässt sie sonst weg.',
     tagsAlways: 'Immer',
     tagsOptional: 'Optional: je nach Durchführung mit oder ohne',
     optional: 'optional',
@@ -261,6 +263,7 @@ export const de = {
       too_few: 'Es gibt nicht genug passende Karten.',
     } satisfies Record<EmptyReason, string>,
     warnings: {
+      before_contact: (tag: string) => `Gehört direkt vor eine Übung mit „${tag}“`,
       duration: (range: string) => `Karte sieht ${range} min vor`,
       players: (range: string, actual: number) => `Für ${range} Personen gedacht, hier ${actual}`,
       repeat: 'Kommt schon vorher im Plan vor',

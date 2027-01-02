@@ -3,6 +3,8 @@ import {
   averageIntensity,
   checkPlan,
   expectedIntensity,
+  isContact,
+  misplacedPreparations,
   newBlock,
   newSlot,
   placeSlots,
@@ -60,6 +62,8 @@ const REPEAT = 2;
 const DROP = 3;
 const LEVEL_COST = [0, 10, 40, 160];
 const EMPTY_COST = 1000;
+/** Worse than a gap: preparation for body contact without the contact is never wanted. */
+const MISPLACED_COST = 10_000;
 
 export function groupSizes(
   params: Pick<PlannerParams, 'participants' | 'splitGroups' | 'groupSizes'>,
@@ -220,12 +224,32 @@ function candidates(pool: Pool, bounds: Bounds, level: number, ctx: FillContext)
   );
 }
 
+/** Moves preparation for body contact directly before such an exercise, if the order by complexity allows it. */
+function pairPreparation(sorted: Exercise[]): Exercise[] {
+  let result = sorted;
+  for (const prep of sorted.filter((e) => e.beforeContact)) {
+    const rest = result.filter((e) => e !== prep);
+    const later = rest.filter((e) => e.complexity >= prep.complexity);
+    const contact =
+      later.find((e) => e.complexity === prep.complexity && isContact(e)) ??
+      later.find((e) => e.complexity > prep.complexity);
+    if (!contact) continue;
+    const next = later.find((e) => e.complexity === contact.complexity && isContact(e));
+    if (!next) continue;
+    const others = rest.filter((e) => e !== next);
+    const at = others.findIndex((e) => e.complexity >= next.complexity);
+    result = others.toSpliced(at < 0 ? others.length : at, 0, prep, next);
+  }
+  return result;
+}
+
 /** Lowest complexity first; focus exercises may end up anywhere. */
 function order(cards: Exercise[], ctx: FillContext): Exercise[] {
   const mixed = shuffle(cards, ctx.rng);
   const byComplexity = (a: Exercise, b: Exercise) => a.complexity - b.complexity;
   const free = mixed.filter((e) => inFocus(e, ctx.params.focus));
-  if (free.length === 0 || ctx.rng() < 0.5) return mixed.sort(byComplexity);
+  if (free.length === 0 || ctx.rng() < 0.5)
+    return pairPreparation(mixed.sort(byComplexity));
   const result = mixed.filter((e) => !free.includes(e)).sort(byComplexity);
   for (const e of free) result.splice(Math.floor(ctx.rng() * (result.length + 1)), 0, e);
   return result;
@@ -430,13 +454,17 @@ export function generatePlan(
   const attempt = (): { plan: Plan; cost: number } => {
     const used = new Set(lockedIds);
     let cost = 0;
+    // Half of the attempts do without preparation cards, so there is always a plan without a misplaced one.
+    const withPreparation = rng() < 0.5;
+    const usable = (pool: Pool): Pool =>
+      withPreparation ? pool : { ...pool, cards: pool.cards.filter((e) => !e.beforeContact) };
     const fill = (
       kind: keyof typeof pools,
       minutes: number,
       bounds: Bounds = { low: 1, high: 5 },
     ): Slot[] => {
       const isGame = kind === 'game_early' || kind === 'game_end';
-      const filled = fillSection(minutes, old(kind), pools[kind], bounds, {
+      const filled = fillSection(minutes, old(kind), usable(pools[kind]), bounds, {
         params,
         used,
         rng,
@@ -462,7 +490,7 @@ export function generatePlan(
       const filled = fillSection(
         time.split,
         oldTrack(group),
-        trackPools.get(group)!,
+        usable(trackPools.get(group)!),
         { low: start, high: splitCeiling },
         { params, used, rng, repeatsAllowed: false, compact: false },
       );
@@ -502,7 +530,7 @@ export function generatePlan(
 
   const results = Array.from({ length: ATTEMPTS }, attempt).map(({ plan, cost }) => ({
     plan,
-    cost,
+    cost: cost + MISPLACED_COST * misplacedPreparations(plan).size,
     score: score(plan, params),
   }));
   const lowestCost = Math.min(...results.map((r) => r.cost));
@@ -584,7 +612,12 @@ export function rerollSlot(
     exercises,
   );
   const current = target.slot.item?.exerciseId;
-  const cards = pool.cards.filter((e) => e.id !== current);
+  const misplacedBefore = misplacedPreparations(plan).size;
+  const cards = pool.cards.filter(
+    (e) =>
+      e.id !== current &&
+      misplacedPreparations(replaceSlot(plan, slotId, { item: toItem(e) })).size <= misplacedBefore,
+  );
   if (cards.length === 0) return null;
 
   const others = placed.filter(({ slot }) => slot.id !== slotId);

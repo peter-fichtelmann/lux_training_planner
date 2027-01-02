@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CONTACT_TAG } from '../../shared/constants.ts';
 import { materialLabel } from '../../shared/materials.ts';
 import type { Exercise, ExerciseInput, MaterialEntry } from '../../shared/schemas.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -112,6 +113,16 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
               {t.exercise.realQuadball}
             </label>
             <span className="hint">{t.exercise.realQuadballHint}</span>
+          </div>
+        )}
+
+        {(form.beforeContact || [...form.tags, ...(form.optionalTags ?? [])].includes(CONTACT_TAG)) && (
+          <div className="field">
+            <label className="check">
+              <input type="checkbox" checked={form.beforeContact ?? false} onChange={(e) => patch({ beforeContact: e.target.checked })} />
+              {t.exercise.beforeContact(tagLabel(CONTACT_TAG))}
+            </label>
+            <span className="hint">{t.exercise.beforeContactHint}</span>
           </div>
         )}
 

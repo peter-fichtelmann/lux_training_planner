@@ -1,4 +1,4 @@
-import type { BlockKind, Tag } from './constants.ts';
+import { CONTACT_TAG, type BlockKind, type Tag } from './constants.ts';
 import { allowsPlayers, playersText } from './players.ts';
 import type { Block, Exercise, Plan, PlanItem, Slot } from './schemas.ts';
 import { toMinutes } from './time.ts';
@@ -31,6 +31,7 @@ export function toItem(exercise: Exercise): PlanItem {
       minutesMax: exercise.minutesMax,
       tags: exercise.tags,
       optionalTags: exercise.optionalTags,
+      beforeContact: exercise.beforeContact,
     },
   };
 }
@@ -141,12 +142,42 @@ export type SlotWarning =
   | { type: 'duration'; min: number; max: number }
   | { type: 'players'; allowed: string; actual: number }
   | { type: 'repeat' }
-  | { type: 'drop' };
+  | { type: 'drop' }
+  | { type: 'before_contact' };
+
+export const isContact = (card: { tags: Tag[]; beforeContact?: boolean | undefined }): boolean =>
+  card.tags.includes(CONTACT_TAG) && !card.beforeContact;
+
+const EXERCISE_KINDS: BlockKind[] = ['game_early', 'split', 'main', 'game_end'];
+
+/** Ids of preparation exercises that are not directly followed by one with body contact. */
+export function misplacedPreparations(plan: Plan): Set<string> {
+  const placed = placeSlots(plan);
+  const misplaced = new Set<string>();
+  placed.forEach(({ slot, block, track }, i) => {
+    if (!slot.item?.card?.beforeContact) return;
+    const next = placed[i + 1];
+    // At the end of a track the next block counts; a split starts with several exercises at once.
+    const following =
+      next?.block === block && next.track === track
+        ? [next]
+        : placed.filter((p, j) => {
+            const before = placed[j - 1];
+            return p.block === block + 1 && (before?.block !== p.block || before.track !== p.track);
+          });
+    const fits = following.some(
+      (p) => EXERCISE_KINDS.includes(p.kind) && p.slot.item?.card && isContact(p.slot.item.card),
+    );
+    if (!fits) misplaced.add(slot.id);
+  });
+  return misplaced;
+}
 
 /** Everything about a plan a trainer should know, by slot id. Always calculated from the current plan. */
 export function checkPlan(plan: Plan): Map<string, SlotWarning[]> {
   const warnings = new Map<string, SlotWarning[]>();
   const seen = new Set<string>();
+  const misplaced = plan.params ? misplacedPreparations(plan) : new Set<string>();
   const focus = plan.params?.focus ?? [];
   let level = 0;
   let trackLevel = 0;
@@ -190,6 +221,7 @@ export function checkPlan(plan: Plan): Map<string, SlotWarning[]> {
         }
       }
     }
+    if (misplaced.has(slot.id)) found.push({ type: 'before_contact' });
     if (item?.exerciseId) seen.add(item.exerciseId);
     if (found.length) warnings.set(slot.id, found);
   }

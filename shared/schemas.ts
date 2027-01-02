@@ -54,6 +54,8 @@ const cardFields = z.object({
   optionalTags: tagKeys.optional(),
   /** The real game, preferred as the last game of a training. */
   realQuadball: z.boolean().optional(),
+  /** Preparation, only used directly before an exercise with body contact. */
+  beforeContact: z.boolean().optional(),
 });
 
 export const exerciseInputSchema = cardFields.refine(

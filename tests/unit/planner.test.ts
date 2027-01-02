@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCK_KINDS, DEFAULT_PARAMS, type Tag } from '../../shared/constants.ts';
 import { averageIntensity, blockMinutes, checkPlan, placeSlots, planMinutes, toItem } from '../../shared/plan.ts';
-import { generatePlan, groupSizes, mainMinutes, rerollSlot, replaceSlot } from '../../shared/planner.ts';
+import { generatePlan, groupSizes, mainMinutes, lockSlots, rerollSlot, replaceSlot } from '../../shared/planner.ts';
 import { planSchema, type Exercise, type Plan, type PlannerParams } from '../../shared/schemas.ts';
 import { allowsPlayers, parsePlayersList, playersText } from '../../shared/players.ts';
 import { card, richPool, seeded } from './helpers.ts';
@@ -161,13 +161,49 @@ describe('optional and excluded tags', () => {
   });
 
   it('uses a card with an optional role tag for the block and for the main part', () => {
-    const flexible = card('flex', ['chaser'], { optionalTags: ['warmup', 'beater'], minutesMax: 60 });
+    const flexible = card('flex', ['physical'], { optionalTags: ['warmup', 'beater'], minutesMax: 60 });
     const none = { agilityMinutes: 0, relayMinutes: 0, throwingMinutes: 0, gameEarlyMinutes: 0, gameEndMinutes: 0, finisherMinutes: 0, feedbackMinutes: 0 };
     expect(plan({ ...none, endTime: '18:45' }, 1, [flexible]).blocks[0]).toMatchObject({ kind: 'warmup', item: { exerciseId: 'flex' } });
     expect(plan({ ...none, warmupMinutes: 0, endTime: '19:00' }, 1, [flexible]).blocks[0]).toMatchObject({ kind: 'main', item: { exerciseId: 'flex' } });
     const split = plan({ ...none, warmupMinutes: 0, split: true, splitGroups: ['beater'], endTime: '19:00' }, 1, [flexible]);
     expect(split.blocks[0]!.tracks![0]!.slots[0]!.item!.exerciseId).toBe('flex');
   });
+});
+
+describe('separate split groups', () => {
+  const only = { warmupMinutes: 0, agilityMinutes: 0, relayMinutes: 0, throwingMinutes: 0, gameEarlyMinutes: 0, gameEndMinutes: 0, finisherMinutes: 0, feedbackMinutes: 0, split: true, splitMinutes: 10, endTime: '18:40' };
+  const track = (group: 'chaser' | 'beater' | 'beginner', cards: Exercise[]) =>
+    plan({ ...only, splitGroups: [group] }, 1, cards).blocks[0]!.tracks![0]!.slots[0]!;
+
+  it('keeps cards of another position out, in rolls and single rolls', () => {
+    const both = Array.from({ length: 6 }, (_, i) => card(`both${i}`, ['chaser', 'beater'], { complexity: 1 + (i % 5) }));
+    const pool = [...richPool(), ...both];
+    for (const seed of SEEDS) {
+      const p = plan({ split: true, splitGroups: ['chaser', 'beater', 'seeker'], participants: 21 }, seed, pool);
+      for (const { slot, kind } of placeSlots(p)) {
+        if (kind !== 'split') continue;
+        expect(slot.item!.card!.tags).toHaveLength(1);
+        expect(placeSlots(rerollSlot(p, slot.id, pool, DEFAULT_PARAMS, seeded(seed))!).find((s) => s.slot.id === slot.id)!.slot.item!.name).not.toMatch(/both/);
+      }
+    }
+  });
+
+  it('allows an optional second position and beginners, and explains gaps', () => {
+    expect(track('chaser', [card('a', ['chaser', 'beater'])]).emptyReason).toBe('other_group');
+    expect(track('chaser', [card('a', ['chaser'], { optionalTags: ['beater'] })]).item!.name).toBe('a');
+    expect(track('beater', [card('a', ['chaser'], { optionalTags: ['beater'] })]).emptyReason).toBe('other_group');
+    expect(track('chaser', [card('a', ['chaser', 'beginner'])]).item!.name).toBe('a');
+    expect(track('beginner', [card('a', ['chaser', 'beater', 'beginner'])]).item!.name).toBe('a');
+  });
+});
+
+it('locks many slots at once; a new roll then changes nothing', () => {
+  const first = plan({ split: true }, 3);
+  const locked = lockSlots(first, placeSlots(first).map((s) => s.slot.id), true);
+  expect(placeSlots(locked).every((s) => s.slot.locked)).toBe(true);
+  const next = plan({ split: true }, 99, richPool(), locked);
+  expect(placeSlots(next).map((s) => [s.slot.id, s.start])).toEqual(placeSlots(first).map((s) => [s.slot.id, s.start]));
+  expect(placeSlots(lockSlots(locked, [first.blocks[0]!.id], false)).filter((s) => !s.slot.locked)).toHaveLength(1);
 });
 
 describe('player counts', () => {
@@ -217,7 +253,7 @@ describe('too few cards', () => {
     const stretched = plan({ ...base, endTime: '18:50' }, 1, [card('a', ['chaser'], { minutesMax: 10 })]);
     expect(warningTypes(stretched)).toEqual(['duration']);
     const split = { ...base, split: true, splitGroups: ['chaser' as const, 'beater' as const], splitMinutes: 10, endTime: '18:40' };
-    const repeated = plan(split, 1, [card('a', ['chaser', 'beater'], { minutesMin: 10 })]);
+    const repeated = plan(split, 1, [card('a', ['physical'], { optionalTags: ['chaser', 'beater'], minutesMin: 10 })]);
     expect(warningTypes(repeated)).toEqual(['repeat']);
     const dropped = plan(
       { ...split, splitGroups: ['chaser'], endTime: '18:50' }, 1,

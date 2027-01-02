@@ -34,6 +34,9 @@ const KIND_TAG: Partial<Record<BlockKind, Tag>> = {
 };
 const LIMITED_KINDS: BlockKind[] = ['game_early', 'split', 'main', 'game_end'];
 
+/** Positions train separately in a split; beginners can come from any position. */
+const POSITIONS: SplitGroup[] = ['chaser', 'beater', 'seeker'];
+
 /** Rough share of each position on the pitch (chaser includes the keeper). */
 const GROUP_WEIGHT: Record<SplitGroup, number> = { chaser: 4, beater: 2, seeker: 1, beginner: 2 };
 
@@ -116,7 +119,12 @@ function poolFor(
   });
   if (tagged.length === 0) return { cards: [], reason: 'no_cards' };
 
-  const allowed = tagged.filter((e) => !e.tags.some((t) => params.exclude?.includes(t)));
+  // A card that always involves another position does not work for one position alone.
+  const others = group && POSITIONS.includes(group) ? POSITIONS.filter((p) => p !== group) : [];
+  const separate = tagged.filter((e) => !others.some((position) => e.tags.includes(position)));
+  if (separate.length === 0) return { cards: [], reason: 'other_group' };
+
+  const allowed = separate.filter((e) => !e.tags.some((t) => params.exclude?.includes(t)));
   if (allowed.length === 0) return { cards: [], reason: 'excluded' };
 
   const fitting = allowed.filter((e) => allowsPlayers(e, players));
@@ -561,6 +569,11 @@ export function rerollSlot(
       return replace(pickWeighted(options, (e) => weightOf(e, params), rng));
   }
   return null;
+}
+
+/** Locks or unlocks several slots at once. */
+export function lockSlots(plan: Plan, slotIds: string[], locked: boolean): Plan {
+  return slotIds.reduce((next, id) => replaceSlot(next, id, { locked }), plan);
 }
 
 export function replaceSlot(plan: Plan, slotId: string, patch: Partial<Slot>): Plan {

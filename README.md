@@ -58,6 +58,8 @@ npm test
 - Order: warm-up → agility ladder → relay → throwing → game → split training → main part → game →
   finisher → feedback. Blocks with 0 minutes are left out.
 - Tags on a card apply always or optionally. An excluded tag only removes cards that always have it.
+- In split training, chasers, beaters and seekers only get cards that do not always have another
+  position's tag.
 - Tag, number of people and intensity limits are never violated. If nothing fits, the block stays
   empty and says why.
 - Tactical complexity never drops from the throwing warm-up to the final game. The early game and

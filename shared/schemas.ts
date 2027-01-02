@@ -80,7 +80,7 @@ export const planItemSchema = z.object({
 });
 export type PlanItem = z.infer<typeof planItemSchema>;
 
-export const EMPTY_REASONS = ['no_cards', 'excluded', 'players', 'intensity', 'too_few'] as const;
+export const EMPTY_REASONS = ['no_cards', 'other_group', 'excluded', 'players', 'intensity', 'too_few'] as const;
 export type EmptyReason = (typeof EMPTY_REASONS)[number];
 
 const slotSchema = z.object({

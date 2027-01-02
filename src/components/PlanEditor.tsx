@@ -10,7 +10,7 @@ import {
   planMinutes,
   type SlotWarning,
 } from '../../shared/plan.ts';
-import { groupSizes, replaceSlot, rerollSlot } from '../../shared/planner.ts';
+import { groupSizes, lockSlots, replaceSlot, rerollSlot } from '../../shared/planner.ts';
 import type { Block, Exercise, Plan, PlanItem, Slot, Track } from '../../shared/schemas.ts';
 import { toMinutes, toTime } from '../../shared/time.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -38,6 +38,36 @@ const KIND_TAGS: Partial<Record<BlockKind, Tag>> = {
   game_end: 'game',
   finisher: 'finisher',
 };
+
+/** One button for many slots. Open gaps are left out, so that the next roll can fill them. */
+function LockAll({ slots, label, unlockLabel, onLock, text = false }: {
+  slots: Slot[];
+  label: string;
+  unlockLabel: string;
+  onLock: (slotIds: string[], locked: boolean) => void;
+  text?: boolean;
+}) {
+  const filled = slots.filter((slot) => slot.item);
+  const locked = filled.length > 0 && filled.every((slot) => slot.locked);
+  const shared = {
+    type: 'button' as const,
+    disabled: filled.length === 0,
+    'aria-pressed': locked,
+    onClick: () => onLock(filled.map((slot) => slot.id), !locked),
+  };
+  const name = locked ? unlockLabel : label;
+  const icon = locked ? 'lock' : 'unlock';
+  return text ? (
+    <button className="button button-quiet" {...shared}>
+      <Icon name={icon} /> {name}
+    </button>
+  ) : (
+    <IconButton icon={icon} label={name} {...shared} />
+  );
+}
+
+const allSlots = (blocks: Block[]): Slot[] =>
+  blocks.flatMap((block): Slot[] => (block.tracks ? block.tracks.flatMap((track) => track.slots) : [block]));
 
 /** Applies a change to the list (blocks or one track) that contains the slot. */
 function changeList(plan: Plan, slotId: string, change: <T extends Slot>(list: T[], index: number) => T[]): Plan {
@@ -167,6 +197,8 @@ export function PlanEditor({
       ),
     });
 
+  const lock = (slotIds: string[], locked: boolean) => onChange(lockSlots(plan, slotIds, locked));
+
   const copy = () =>
     navigator.clipboard.writeText(planToText(plan, startTime, t, tagLabel)).then(
       () => notify(t.plan.copied),
@@ -192,9 +224,12 @@ export function PlanEditor({
           </p>
         )}
         {plan.blocks.length > 0 && (
-          <button type="button" className="button button-quiet" onClick={copy}>
-            <Icon name="copy" /> {t.plan.copy}
-          </button>
+          <div className="button-row">
+            <LockAll text slots={allSlots(plan.blocks)} label={t.plan.lockAll} unlockLabel={t.plan.unlockAll} onLock={lock} />
+            <button type="button" className="button button-quiet" onClick={copy}>
+              <Icon name="copy" /> {t.plan.copy}
+            </button>
+          </div>
         )}
       </div>
 
@@ -226,6 +261,7 @@ export function PlanEditor({
               start={blockStart}
               onMove={(direction) => onChange(move(plan, block.id, direction))}
               onRemove={() => onChange(remove(plan, block.id))}
+              onLock={lock}
               onPlayers={(group, players) => setTrackPlayers(block.id, group, players)}
               onAdd={(group) =>
                 onChange({
@@ -284,6 +320,7 @@ function SplitBlock({
   start,
   onMove,
   onRemove,
+  onLock,
   onPlayers,
   onAdd,
   renderSlot,
@@ -292,6 +329,7 @@ function SplitBlock({
   start: number;
   onMove: (direction: 1 | -1) => void;
   onRemove: () => void;
+  onLock: (slotIds: string[], locked: boolean) => void;
   onPlayers: (group: SplitGroup, players: number) => void;
   onAdd: (group: SplitGroup) => void;
   renderSlot: (track: Track, slot: Slot, start: number, index: number) => React.ReactNode;
@@ -308,6 +346,7 @@ function SplitBlock({
         </span>
         <h3>{t.kinds.split}</h3>
         <span className="split-actions">
+          <LockAll slots={allSlots([block])} label={t.plan.lockSplit} unlockLabel={t.plan.unlockSplit} onLock={onLock} />
           <IconButton icon="up" label={t.plan.moveUp} onClick={() => onMove(-1)} />
           <IconButton icon="down" label={t.plan.moveDown} onClick={() => onMove(1)} />
           <IconButton icon="trash" label={t.plan.remove} onClick={onRemove} />
@@ -320,6 +359,12 @@ function SplitBlock({
             <section key={track.group} className="track" data-group={track.group}>
               <header>
                 <h4>{tagLabel(track.group)}</h4>
+                <LockAll
+                  slots={track.slots}
+                  label={t.plan.lockGroup(tagLabel(track.group))}
+                  unlockLabel={t.plan.unlockGroup(tagLabel(track.group))}
+                  onLock={onLock}
+                />
                 <Stepper
                   label={t.planner.groupSize(tagLabel(track.group))}
                   value={track.players}

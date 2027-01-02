@@ -172,6 +172,10 @@ a {
   background: var(--sunken);
   color: var(--ink);
 }
+.button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .icon-button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent);
@@ -840,7 +844,7 @@ input.number {
   align-items: center;
   gap: 0.4rem 1.4rem;
 }
-.plan-summary .button {
+.plan-summary .button-row {
   margin-left: auto;
 }
 .timeline {
@@ -970,6 +974,9 @@ input.number {
 .track ol {
   display: grid;
   gap: 0.4rem;
+}
+.track header h4 {
+  margin-right: auto;
 }
 /* Headband colours as worn on the pitch. */
 .track header {
@@ -1194,5 +1201,12 @@ input.number {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .split-header,
+  .track header {
+    flex-wrap: wrap;
   }
 }

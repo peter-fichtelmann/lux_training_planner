@@ -27,7 +27,15 @@ export const de = {
     start: 'Los geht’s',
     done: 'Fertig',
     steps: {
-      welcome: { title: 'Willkommen!', text: 'Hier plant ihr gemeinsam eure Trainings. Die kurze Tour zeigt dir die drei Bereiche Kalender, Planer und Übungen.' },
+      welcome: {
+        title: 'Willkommen!',
+        text: 'Hier plant ihr gemeinsam eure Trainings. Es gibt drei Bereiche:',
+        tabs: [
+          ['Kalender', 'Zeigt alle Trainings mit ihren Plänen.'],
+          ['Planer', 'Schlägt dir aus euren Übungen einen fertigen Trainingsplan vor.'],
+          ['Übungen', 'Sammelt alle Übungen des Teams als Karten.'],
+        ],
+      },
       calendar: { title: 'Kalender', text: 'Alle Trainings auf einen Blick. Ausgefüllt heißt geplant, gestrichelt heißt: Der Plan fehlt noch. Tippe auf ein Training, um es zu öffnen.' },
       series: { title: 'Feste Trainingszeiten', text: 'Lege hier Zeiten an, die sich wiederholen, z. B. jeden Donnerstag. Sie erscheinen dann von selbst im Kalender.' },
       training: { title: 'Einzelnes Training', text: 'Für alles außer der Reihe. Den Plan kannst du selbst schreiben, als Text einfügen oder dir vom Planer vorschlagen lassen.' },

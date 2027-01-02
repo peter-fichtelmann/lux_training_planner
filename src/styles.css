@@ -1316,6 +1316,14 @@ input.number {
   background: var(--surface);
   box-shadow: 0 8px 30px rgb(0 0 0 / 35%);
 }
+.tour-tabs {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.tour-tabs dt {
+  font-weight: 600;
+}
 .tour-card h2:focus {
   outline: none;
 }

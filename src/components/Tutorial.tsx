@@ -11,7 +11,7 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { text: 'welcome', path: '/' },
+  { text: 'welcome', path: '/', target: '.app-nav' },
   { text: 'calendar', path: '/', target: '.month-grid, .month-list' },
   { text: 'series', path: '/', target: '[data-tour="series"]' },
   { text: 'training', path: '/', target: '[data-tour="training"]' },
@@ -131,7 +131,19 @@ export function Tutorial({ onClose }: { onClose: () => void }) {
         <h2 id="tour-title" ref={heading} tabIndex={-1}>
           {text.title}
         </h2>
-        <p id="tour-text">{text.text}</p>
+        <div id="tour-text">
+          <p>{text.text}</p>
+          {'tabs' in text && (
+            <dl className="tour-tabs">
+              {text.tabs.map(([name, description]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
         <div className="tour-actions">
           {!last && (
             <button type="button" className="text-button" onClick={onClose}>

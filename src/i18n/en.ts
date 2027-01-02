@@ -26,7 +26,15 @@ export const en: Messages = {
     start: 'Let’s go',
     done: 'Done',
     steps: {
-      welcome: { title: 'Welcome!', text: 'This is where you plan your trainings together. This short tour shows you the three areas: calendar, planner and exercises.' },
+      welcome: {
+        title: 'Welcome!',
+        text: 'This is where you plan your trainings together. There are three tabs:',
+        tabs: [
+          ['Calendar', 'Shows all trainings with their plans.'],
+          ['Planner', 'Suggests a complete training plan from your exercises.'],
+          ['Exercises', 'Collects all of the team’s exercises as cards.'],
+        ],
+      },
       calendar: { title: 'Calendar', text: 'All trainings at a glance. Filled means planned, dashed means the plan is still missing. Tap a training to open it.' },
       series: { title: 'Regular training times', text: 'Add times that repeat here, e.g. every Thursday. They then appear in the calendar by themselves.' },
       training: { title: 'Single training', text: 'For anything outside the regular times. You can write the plan yourself, paste it as text or let the planner suggest one.' },

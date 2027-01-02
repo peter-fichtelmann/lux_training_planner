@@ -110,6 +110,8 @@ export const en: Messages = {
     modeList: 'Single numbers',
     every: 'every',
     listError: 'Please enter at least one number of participants, e.g. 8, 10, 11.',
+    realQuadball: 'Real quadball',
+    realQuadballHint: 'The planner prefers this exercise as the last game.',
     tagsAlways: 'Always',
     tagsOptional: 'Optional: with or without, depending on how you run it',
     optional: 'optional',
@@ -140,6 +142,7 @@ export const en: Messages = {
   },
 
   planner: {
+    quadballEnd: 'Real quadball as the last game, if possible',
     exclude: 'Exclude',
     excludeHint: 'Exercises that always have one of these tags are left out. If the tag is only optional, they stay available.',
     title: 'Plan a training',

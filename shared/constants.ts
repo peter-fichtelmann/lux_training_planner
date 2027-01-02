@@ -50,6 +50,7 @@ export const DEFAULT_PARAMS: PlannerParams = {
   throwingMinutes: 10,
   gameEarlyMinutes: 10,
   gameEndMinutes: 15,
+  quadballEnd: true,
   finisherMinutes: 5,
   feedbackMinutes: 5,
   minIntensity: null,

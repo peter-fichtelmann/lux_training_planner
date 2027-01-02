@@ -60,6 +60,7 @@ npm test
 - Tags on a card apply always or optionally. An excluded tag only removes cards that always have it.
 - In split training, chasers, beaters and seekers only get cards that do not always have another
   position's tag.
+- The last game is the card marked as real quadball whenever it fits. This can be switched off.
 - Tag, number of people and intensity limits are never violated. If nothing fits, the block stays
   empty and says why.
 - Tactical complexity never drops from the throwing warm-up to the final game. The early game and

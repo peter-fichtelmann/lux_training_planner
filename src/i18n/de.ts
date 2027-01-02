@@ -111,6 +111,8 @@ export const de = {
     modeList: 'Einzelne Zahlen',
     every: 'alle',
     listError: 'Bitte gib mindestens eine Teilnehmerzahl ein, z. B. 8, 10, 11.',
+    realQuadball: 'Richtiges Quadball',
+    realQuadballHint: 'Der Planer nimmt diese Übung bevorzugt als letztes Spiel.',
     tagsAlways: 'Immer',
     tagsOptional: 'Optional: je nach Durchführung mit oder ohne',
     optional: 'optional',
@@ -141,6 +143,7 @@ export const de = {
   },
 
   planner: {
+    quadballEnd: 'Richtiges Quadball als letztes Spiel, wenn möglich',
     exclude: 'Ausschließen',
     excludeHint: 'Übungen, die einen dieser Tags immer haben, kommen nicht vor. Ist der Tag nur optional, bleiben sie möglich.',
     title: 'Training planen',

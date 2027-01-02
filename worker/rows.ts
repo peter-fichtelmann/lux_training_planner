@@ -30,6 +30,7 @@ export interface ExerciseRow extends MetaRow {
   minutes_max: number;
   tags: string;
   optional_tags: string;
+  real_quadball: number;
   needs_review: number;
 }
 
@@ -49,6 +50,7 @@ export const toExercise = (row: ExerciseRow): Exercise => ({
   minutesMax: row.minutes_max,
   tags: JSON.parse(row.tags),
   optionalTags: JSON.parse(row.optional_tags),
+  realQuadball: row.real_quadball === 1,
   needsReview: row.needs_review === 1,
 });
 

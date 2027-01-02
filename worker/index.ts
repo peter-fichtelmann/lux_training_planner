@@ -156,6 +156,7 @@ const exerciseColumns = (e: ExerciseInput): Columns => ({
   tags: JSON.stringify(e.tags),
   // A tag cannot be both; "always" wins.
   optional_tags: JSON.stringify((e.optionalTags ?? []).filter((tag) => !e.tags.includes(tag))),
+  real_quadball: e.realQuadball ? 1 : 0,
   needs_review: 0,
 });
 

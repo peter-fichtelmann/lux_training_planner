@@ -304,6 +304,12 @@ function Settings({ params, onChange }: { params: PlannerParams; onChange: (patc
         {minutes(t.kinds.throwing, 'throwingMinutes')}
         {minutes(t.kinds.game_early, 'gameEarlyMinutes')}
         {minutes(t.kinds.game_end, 'gameEndMinutes')}
+        {params.gameEndMinutes > 0 && (
+          <label className="check">
+            <input type="checkbox" checked={params.quadballEnd ?? true} onChange={(e) => onChange({ quadballEnd: e.target.checked })} />
+            {t.planner.quadballEnd}
+          </label>
+        )}
         {minutes(t.kinds.finisher, 'finisherMinutes')}
         {minutes(t.kinds.feedback, 'feedbackMinutes')}
         <p className="hint">{t.planner.blocksHint}</p>

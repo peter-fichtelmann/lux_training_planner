@@ -105,6 +105,16 @@ export function ExerciseForm({ exercise, onClose }: { exercise: Exercise | null;
           />
         </div>
 
+        {(form.realQuadball || [...form.tags, ...(form.optionalTags ?? [])].includes('game')) && (
+          <div className="field">
+            <label className="check">
+              <input type="checkbox" checked={form.realQuadball ?? false} onChange={(e) => patch({ realQuadball: e.target.checked })} />
+              {t.exercise.realQuadball}
+            </label>
+            <span className="hint">{t.exercise.realQuadballHint}</span>
+          </div>
+        )}
+
         <div className="field">
           <span className="field-label">{t.exercise.intensity}</span>
           <span className="range">

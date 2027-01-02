@@ -206,6 +206,37 @@ it('locks many slots at once; a new roll then changes nothing', () => {
   expect(placeSlots(lockSlots(locked, [first.blocks[0]!.id], false)).filter((s) => !s.slot.locked)).toHaveLength(1);
 });
 
+describe('real quadball as the last game', () => {
+  const quadball = card('quadball', ['game'], { complexity: 5, intensityMin: 3, intensityMax: 5, playersMin: 12, playersMax: 24, minutesMin: 10, minutesMax: 25, realQuadball: true });
+  const pool = [...richPool(), quadball];
+  const lastGames = (patch: Partial<PlannerParams>) =>
+    SEEDS.map((seed) => plan(patch, seed, pool).blocks.filter((b) => b.kind === 'game_end').map((b) => b.item?.name ?? '-').join());
+
+  it('is always used when it fits, and not for the early game', () => {
+    expect(new Set(lastGames({}))).toEqual(new Set(['quadball']));
+    for (const seed of SEEDS) {
+      const p = plan({}, seed, pool);
+      expect(p.blocks.find((b) => b.kind === 'game_early')!.item!.name).not.toBe('quadball');
+      expect(warningTypes(p)).toEqual([]);
+    }
+  });
+
+  it('gives way if switched off or not possible', () => {
+    expect(new Set(lastGames({ quadballEnd: false })).size).toBeGreaterThan(1);
+    for (const patch of [{ participants: 10 }, { gameEndMinutes: 5 }, { maxIntensity: 2 }]) expect(lastGames(patch).join()).not.toContain('quadball');
+  });
+
+  it('can still be replaced by hand', () => {
+    const p = plan({}, 1, pool);
+    const last = p.blocks.find((b) => b.kind === 'game_end')!;
+    const next = rerollSlot(p, last.id, pool, DEFAULT_PARAMS, seeded(2))!;
+    const other = next.blocks.find((b) => b.kind === 'game_end')!;
+    expect(other.item!.name).not.toBe('quadball');
+    const locked = lockSlots(next, [other.id], true);
+    expect(plan({}, 5, pool, locked).blocks.find((b) => b.kind === 'game_end')!.item!.name).toBe(other.item!.name);
+  });
+});
+
 describe('player counts', () => {
   it('understands ranges, steps and single numbers', () => {
     const fits = (patch: Partial<Exercise>) => {

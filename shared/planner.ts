@@ -396,6 +396,12 @@ export function generatePlan(
     game_end: pool('game_end'),
     finisher: pool('finisher'),
   };
+  // The pool already respects head count, intensity and excluded tags, so what is left is possible.
+  const quadball = pools.game_end.cards.filter(
+    (e) => e.realQuadball && e.minutesMin <= time.game_end,
+  );
+  if (params.quadballEnd && quadball.length > 0 && !old('game_end').some((slot) => slot.locked))
+    pools.game_end = { ...pools.game_end, cards: quadball };
   const trackPools = new Map(
     groups.map((g) => [g, poolFor('split', g, sizes.get(g) ?? 1, params, exercises)]),
   );

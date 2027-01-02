@@ -52,6 +52,8 @@ const cardFields = z.object({
   tags: tagKeys,
   /** Tags that can apply, depending on how the exercise is run. */
   optionalTags: tagKeys.optional(),
+  /** The real game, preferred as the last game of a training. */
+  realQuadball: z.boolean().optional(),
 });
 
 export const exerciseInputSchema = cardFields.refine(
@@ -127,6 +129,8 @@ export const plannerParamsSchema = z.object({
   throwingMinutes: blockMinutes,
   gameEarlyMinutes: blockMinutes,
   gameEndMinutes: blockMinutes,
+  /** Use real quadball as the last game whenever it fits. */
+  quadballEnd: z.boolean().optional(),
   finisherMinutes: blockMinutes,
   feedbackMinutes: blockMinutes,
   minIntensity: optionalScale,

@@ -81,7 +81,7 @@ export const en: Messages = {
     physical: 'Physical',
     body_contact_with_ground: 'Ground contact',
     warmup: 'Warm-up',
-    agility_ladder: 'Agility ladder',
+    agility_ladder: 'Agility',
     relay: 'Relay',
     game: 'Game',
     finisher: 'Finisher',
@@ -89,7 +89,7 @@ export const en: Messages = {
 
   kinds: {
     warmup: 'Warm-up',
-    agility: 'Agility ladder',
+    agility: 'Agility',
     relay: 'Relay',
     throwing: 'Throwing warm-up',
     game_early: 'Early game',

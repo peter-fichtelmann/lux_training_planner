@@ -82,7 +82,7 @@ export const de = {
     physical: 'Körperlich',
     body_contact_with_ground: 'Bodenkontakt',
     warmup: 'Aufwärmen',
-    agility_ladder: 'Agility Ladder',
+    agility_ladder: 'Agility',
     relay: 'Staffel',
     game: 'Spiel',
     finisher: 'Finisher',
@@ -90,7 +90,7 @@ export const de = {
 
   kinds: {
     warmup: 'Aufwärmen',
-    agility: 'Agility Ladder',
+    agility: 'Agility',
     relay: 'Staffel',
     throwing: 'Einwerfen',
     game_early: 'Spiel am Anfang',

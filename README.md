@@ -55,7 +55,7 @@ npm test
 
 ## How the planner decides
 
-- Order: warm-up → agility ladder → relay → throwing → game → split training → main part → game →
+- Order: warm-up → agility → relay → throwing → game → split training → main part → game →
   finisher → feedback. Blocks with 0 minutes are left out.
 - Tags on a card apply always or optionally. An excluded tag only removes cards that always have it.
 - In split training, chasers, beaters and seekers only get cards that do not always have another
@@ -72,7 +72,7 @@ npm test
 - If there are too few cards, it first stretches durations, then repeats an exercise, then allows a
   drop in complexity. Each compromise is shown on the block.
 - Trainers can add, rename and remove tags. Tags the planner needs can only be renamed.
-- Cards tagged warm-up, agility ladder, relay, throwing warm-up (Einwerfen), game or finisher have their own blocks. They appear
+- Cards tagged warm-up, agility, relay, throwing warm-up (Einwerfen), game or finisher have their own blocks. They appear
   in the main part only if their tag is in focus.
 - Materials are the highest number needed at any one time. Parallel groups are added together.
 
